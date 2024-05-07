@@ -1,0 +1,30 @@
+{
+    "name": "dummy-model",
+    "short_name": "dm",
+    "version": "0.1",
+    "endpoints": [
+        {
+            "documentation": "call this to speak words",
+            "input_body": "body",
+            "input_method": "POST",
+            "input_query": "input",
+            "is_public": "n",
+            "name": "speak",
+            "output": "body",
+            "uri": "/speak"
+        },
+        {
+            "documentation": "call this to get a list of available voices",
+            "input_body": "body",
+            "input_method": "GET",
+            "input_query": "input",
+            "is_public": "y",
+            "name": "get_voice",
+            "output": "body",
+            "uri": "/get_voices"
+        }
+    ],
+    "documentation_url": "https://dummy.ai",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

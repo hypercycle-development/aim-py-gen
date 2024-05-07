@@ -1,0 +1,65 @@
+import base64
+import os
+import subprocess
+import tempfile
+import json
+
+from utils import audio
+
+from {{model_module}} import {{model_object}}
+from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
+
+PORT = int(os.environ.get("PORT", "{{project_port}}"))
+
+class {{project_name_camelcase}}(SimpleQueue):
+    manifest = {}
+
+    def __init__(self):
+        self.model = {{model_object}}{{model_object_args}}
+        self.manifest = json.loads('{{manifest_string}}')
+
+    {% for endpoint in endpoints %}
+    @aim_uri(
+        uri="{{endpoint.uri}}",
+        methods=["{{endpoint.input_method}}"],
+        endpoint_manifest={
+            "input_headers": {},
+            "documentation": "{{endpoint.documentation}}"
+        },
+    )
+    async def {{endpoint.name}}(self, request):
+        body = await request.json()
+        {% for param in endpoint.request_parameters -%}
+        {{param.name}} = body["{{param.name}}"]
+        {% if param.type == "wav" -%}
+        {{param.name}} = audio.wav_to_torch({{param.name}})
+        {%- endif %}
+        {%- endfor %}
+        costs = [
+            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
+        ]
+        if request.headers.get("cost_only"):
+            return JSONResponseCORS({"costs": costs})
+        costs[0]["used"] = 0
+        result = self.model.{{endpoint.method}}(
+        {%- for param in endpoint.request_parameters -%}
+        {%- if param.label -%}
+        {{param.label}}=
+        {%- endif -%}
+        {{param.name}}{{ "," if not loop.last }}
+        {%- endfor -%}
+        )
+        spoken, duration = {{endpoint.output.type}}(result)
+        costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], duration * 4)
+        costs[0]["used"] = duration * 4
+        return JSONResponseCORS(
+            {"{{endpoint.output.name}}": spoken}, costs=costs
+        )
+    {% endfor %}
+
+def main():
+    app = {{project_name_camelcase}}()
+    app.run(uvicorn_kwargs={"port": PORT, "host": "0.0.0.0"})
+
+if __name__ == "__main__":
+    main()

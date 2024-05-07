@@ -1,0 +1,32 @@
+import base64
+import json
+import subprocess
+import base64
+import requests
+
+from utils import audio
+
+{% for endpoint in endpoints %}
+def {{endpoint.name}}_test():
+    resp = requests.post(
+        "http://localhost:{{project_port}}{{endpoint.uri}}",
+        headers={"Content-Type": "application/json"},
+        data=json.dumps({
+        {%- for param in endpoint.request_parameters -%}
+        "{{param.name}}": "{{param.test}}"{{ "," if not loop.last }}
+        {%- endfor -%}
+        })
+    )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "{{endpoint.output.name}}" in body
+    with open("{{endpoint.output.test}}", "wb") as outf:
+        outf.write(base64.urlsafe_b64decode(body["{{endpoint.output.name}}"]))
+        outf.flush()
+{% endfor %}
+
+if __name__ =='__main__':
+{%- for endpoint in endpoints %}
+    {{endpoint.name}}_test()
+{% endfor %}

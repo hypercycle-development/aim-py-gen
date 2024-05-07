@@ -1,0 +1,20 @@
+{
+    "name": "llm",
+    "short_name": "llm",
+    "version": "0.1",
+    "endpoints": [
+        {
+            "documentation": "call this api method to generate a text from your keywords",
+            "input_body": "text",
+            "input_method": "POST",
+            "input_query": "text={keywords}",
+            "is_public": "y",
+            "name": "generate",
+            "output": "text",
+            "uri": "/gen"
+        }
+    ],
+    "documentation_url": "https://llm.ai",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
