@@ -1,0 +1,33 @@
+{
+    "name": "tortoise-tts",
+    "short_name": "ttts",
+    "version": "0.1",
+    "endpoints": [
+        {
+            "documentation": "Convert text and a voice sample to the text spoken in the sample voice",
+            "input_method": "POST",
+            "is_public": "y",
+            "method": "tts_with_preset",
+            "name": "speak",
+            "output": {
+                "array": "n",
+                "label": "",
+                "name": "speech",
+                "test": "test/speech.wav",
+                "type": "audio.torch_to_wav"
+            },
+            "request_parameters": [
+                {
+                    "label": "",
+                    "name": "message",
+                    "test": "The quick brown fox jumped over the lazy dog",
+                    "type": "text"
+                }
+            ],
+            "uri": "/speak"
+        }
+    ],
+    "documentation_url": "https://tortoise.ai",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

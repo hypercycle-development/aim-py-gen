@@ -1,0 +1,26 @@
+doc_url: https://dummy.ai
+endpoints:
+- documentation: call this to speak words
+  input_body: body
+  input_method: POST
+  input_query: input
+  is_public: n
+  name: speak
+  output: body
+  uri: /speak
+- documentation: call this to get a list of available voices
+  input_body: body
+  input_method: GET
+  input_query: input
+  is_public: y
+  name: get_voice
+  output: body
+  uri: /get_voices
+model_module: DummyModel
+model_name: dummy-model
+model_object: DmGenerator
+project_description: it's just a dummy
+project_name: dummy-aim
+project_name_camelcase: DummyAim
+project_port: '4000'
+short_model_name: dm

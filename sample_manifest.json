@@ -1,0 +1,46 @@
+{
+    "name": "Ztranslate.net wrapper",
+    "short_name": "ztranslate",
+    "version": "0.1",
+    "endpoints": [{
+        "uri": "/translate",
+        //"price_per_call": {"min": 0.003, "max": 0.006, "esimated_cost": 0.005, "currency": "USD"},
+        //"price_per_input_mb": {"min": 0, "max": 0, "estimated_cost": 0, "currency": "USD"},
+        //"price_per_input_char": {"min": 0, "max": 0, "estimated_cost": 0, "currency": "USD"},
+        "input_methods": ["POST"],
+        "input_query": "?target_lang={LangCode}&source_lang={LangCode}&mode={Fast}&output={png,wav}",
+        "input_body": {"image": "<Image:Base64>"},
+        "input_headers": {},
+        "output": {"image": "<Image:Base64>"},
+        "documentation": "Takes as input a json object with \"image\" field as a base64 image and returns back the image with translation text boxes written over.",
+        "example_calls": [
+            {"method": "POST",
+             "query": "?target_lang=En&source_lang=Ja&output=png,wav",
+             "headers": {},
+             "body": {"image": "ahdg0n32...="},
+             "output": {"image": "ahdg07d...=", "image_id": "ec2f3468-fd0e-11ee-8a1c-2fb6b019cc46"}
+            }
+        ]
+    },{
+        "uri": "/get_translation",
+        "input_methods": ["GET"],
+        "input_query": "?image_id={UUID}",
+        "input_headers": {},
+        "output": {"image": "<Image:Base64>"},
+        "documentation": "Takes as input a UUID string of the image_id, and returns the previously translated image as a base64 image inside json.",
+        "example_calls": [
+            {"method": "GET",
+             "query": "?image_id=ec2f3468-fd0e-11ee-8a1c-2fb6b019cc46",
+             "headers": {},
+             "body": {"image": "ahdg0n32...="},
+             "output": {"image": "ahdg07d...=", "image_id": "ec2f3468-fd0e-11ee-8a1c-2fb6b019cc46"}
+            }
+        ],
+        "is_public": True
+    },
+    ],
+    "documentation_url": "https://ztranslate.net/docs/service",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos",
+    "author": "Barry Rowe"
+}
