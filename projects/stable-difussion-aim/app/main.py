@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import json
 import io
+import argparse
 
 from diffusers import StableDiffusionPipeline
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri, to_async
@@ -38,8 +39,18 @@ class StableDifussionAim(SimpleQueue):
     async def generate_image(self, request):
         body = await request.json()
         prompt = body.get("prompt")
-        # image = await to_async(self.model,prompt, num_inference_steps=2, width=512, height=768) 
-        image = self.model(prompt, num_inference_steps=12)
+        # Parse the prompt flags
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--width", type=int, default=512)
+        parser.add_argument("--height", type=int, default=512)
+        parser.add_argument("--steps", type=int, default=2)
+        args, rest = parser.parse_known_args(prompt.split())
+
+        # Extract the prompt text
+        prompt_text = ' '.join(rest)
+
+        # Generate the image using the extracted variables
+        image = self.model(prompt_text, num_inference_steps=args.steps, width=args.width, height=args.height)
         image = image.images[0]
         image_byte_array = io.BytesIO()
         image.save(image_byte_array, format="PNG")  # Replace "PNG" with desired format

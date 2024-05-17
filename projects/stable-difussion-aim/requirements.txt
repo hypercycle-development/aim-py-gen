@@ -1,5 +1,6 @@
 diffusers
 transformers
+argparse
 scipy
 torch
 torchaudio
