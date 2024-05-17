@@ -1,0 +1,9 @@
+{
+    "name": "StableDifussion",
+    "short_name": "diffuser",
+    "version": "0.1",
+    "endpoints": [],
+    "documentation_url": "https://huggingface.co/docs/diffusers/v0.6.0/en/api/pipelines/stable_diffusion",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

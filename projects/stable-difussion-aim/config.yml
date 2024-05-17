@@ -1,0 +1,12 @@
+doc_url: https://huggingface.co/docs/diffusers/v0.6.0/en/api/pipelines/stable_diffusion
+endpoints: []
+model_module: difussers
+model_name: StableDifussion
+model_object: StableDiffusionPipeline
+model_object_args: ()
+project_description: A project to explor Stable Diffusion models that allow users
+  to generate image from text
+project_name: stable-difussion-aim
+project_name_camelcase: StableDifussionAim
+project_port: '4008'
+short_model_name: difusser
