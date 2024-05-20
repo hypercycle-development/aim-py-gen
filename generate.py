@@ -36,12 +36,14 @@ yaml_path = yaml_folder + '/config.yml'
 if os.path.exists(yaml_path):
     with open(yaml_path, 'r') as file:
         args = yaml.safe_load(file)
+else:
+    print("Projects directory does not exist")
+    exit()
 
 manifest = {
-    "name": args['model_name'],
+    "name": args['model_object'],
     "short_name": args['short_model_name'],
     "version": "0.1",
-    "endpoints": args['endpoints'],
     "documentation_url": args['doc_url'],
     "license": "Open",
     "terms_of_service": "https://example.com/tos",
@@ -53,7 +55,7 @@ with open(manifest_path, 'w') as file:
     json.dump(manifest, file, indent = 4)
 args['manifest_string'] = json.dumps(manifest)
 
-shutil.copytree("utils", "projects/" + args['project_name'] + "/utils", dirs_exist_ok=True)  
+shutil.copytree("shims", "projects/" + args['project_name'] + "/shims", dirs_exist_ok=True)  
 generate(args['project_name'], 'main.py.tmpl', 'app/main.py', {**args, **manifest})
 generate(args['project_name'], 'Dockerfile.tmpl', 'Dockerfile', {**args, **manifest})
 generate(args['project_name'], 'requirements.txt.tmpl', 'requirements.txt', {**args, **manifest})

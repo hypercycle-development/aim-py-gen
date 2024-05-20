@@ -1,0 +1,8 @@
+{
+    "name": "AutoPipeline",
+    "short_name": "sdiff",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/docs/diffusers/en/api/pipelines/auto_pipeline",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

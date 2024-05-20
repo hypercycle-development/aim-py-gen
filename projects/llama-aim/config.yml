@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/huggyllama/llama-7b
+endpoints:
+- documentation: Enter a question and get an answer.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Generate
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: question
+    shim: text
+    test: '"Who was the first president of the united states?"'
+    test_shim: text
+  uri: /generate
+model_module: shims.transformers
+model_name: transformers
+model_object: AutoModel
+model_object_args: ("huggyllama/llama-7b")
+project_description: Llama question and answer.
+project_name: llama-aim
+project_name_camelcase: LlamaAim
+project_port: '4000'
+short_model_name: llm

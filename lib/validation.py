@@ -63,11 +63,16 @@ http_method_validator = Validator.from_callable(
     move_cursor_to_end = True,
 )
 
-def is_parameter_type(text):
-    return text.lower() in ['text', 'audio.torch_to_wav']
+parameters = ['text', 'shims.file.file_to_base64', 'shims.audio.torch_to_wav', 'shims.audio.wav_to_base64',
+              'shims.file.base64_to_file', 'shims.image.base64_to_jpg',
+              'shims.audio.base64_to_wav', 'shims.text.ocr_to_text',
+              'shims.text.text_and_cost', 'shims.file.file_to_text', 'map.text']
 
-parameter_type_validator = Validator.from_callable(
-    is_parameter_type,
-    error_message = "'text', 'audio.torch_to_wav'",
+def is_parameter_shim(text):
+    return text.lower() in parameters
+
+parameter_shim_validator = Validator.from_callable(
+    is_parameter_shim,
+    error_message = ', '.join(parameters),
     move_cursor_to_end = True,
 )

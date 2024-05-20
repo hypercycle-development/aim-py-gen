@@ -1,0 +1,8 @@
+{
+    "name": "Pipeline",
+    "short_name": "sa",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/blog/sentiment-analysis-python",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
