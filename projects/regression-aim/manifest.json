@@ -1,0 +1,8 @@
+{
+    "name": "OLS",
+    "short_name": "ols",
+    "version": "0.1",
+    "documentation_url": "https://www.statsmodels.org/stable/examples/notebooks/generated/ols.html",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

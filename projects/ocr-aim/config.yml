@@ -1,0 +1,30 @@
+doc_url: https://pypi.org/project/easyocr
+endpoints:
+- documentation: Convert image file to text
+  input_method: POST
+  is_public: y
+  method: readtext
+  name: OCR
+  output:
+    label: ''
+    name: text
+    shim: shims.text.ocr_to_text
+    test: ''
+    test_shim: text
+  output_test_shim: text
+  request_parameters:
+  - label: ''
+    name: image
+    shim: shims.image.base64_to_jpg
+    test: test/test_image.jpg
+    test_shim: shims.file.file_to_base64
+  uri: /ocr
+model_module: easyocr
+model_name: easyocr
+model_object: Reader
+model_object_args: (['en'])
+project_description: OCR Image Text
+project_name: ocr-aim
+project_name_camelcase: OcrAim
+project_port: '4000'
+short_model_name: ocr

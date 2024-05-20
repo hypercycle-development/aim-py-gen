@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/blog/sentiment-analysis-python
+endpoints:
+- documentation: Enter text and get whether is is positive or negative.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Predict
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: message
+    shim: text
+    test: '"I am very angry with you!"'
+    test_shim: text
+  uri: /predict
+model_module: shims.pipeline
+model_name: transformers
+model_object: Pipeline
+model_object_args: ("sentiment-analysis")
+project_description: Sentiment analyser.
+project_name: sentiment-aim
+project_name_camelcase: SentimentAim
+project_port: '4000'
+short_model_name: sa

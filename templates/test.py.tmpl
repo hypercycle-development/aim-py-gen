@@ -3,8 +3,7 @@ import json
 import subprocess
 import base64
 import requests
-
-from utils import audio
+import shims
 
 {% for endpoint in endpoints %}
 def {{endpoint.name}}_test():
@@ -13,7 +12,13 @@ def {{endpoint.name}}_test():
         headers={"Content-Type": "application/json"},
         data=json.dumps({
         {%- for param in endpoint.request_parameters -%}
-        "{{param.name}}": "{{param.test}}"{{ "," if not loop.last }}
+        "{{param.name}}":
+        {%- if param.test_shim.startswith("shims") -%}
+        {{param.test_shim}}("{{param.test}}")
+        {%- else -%}
+        {{param.test}}
+        {%- endif -%}
+        {{ "," if not loop.last }}
         {%- endfor -%}
         })
     )
@@ -21,9 +26,11 @@ def {{endpoint.name}}_test():
     assert resp.status_code == 200
     body = resp.json()
     assert "{{endpoint.output.name}}" in body
-    with open("{{endpoint.output.test}}", "wb") as outf:
-        outf.write(base64.urlsafe_b64decode(body["{{endpoint.output.name}}"]))
-        outf.flush()
+    {% if endpoint.output.test_shim.startswith("shims") -%}
+    {{endpoint.output.test_shim}}({{endpoint.output.test}}, body["{{endpoint.output.name}}"])
+    {% else -%}
+    print(body["{{endpoint.output.name}}"])
+    {%- endif %}
 {% endfor %}
 
 if __name__ =='__main__':

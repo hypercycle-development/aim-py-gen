@@ -1,0 +1,8 @@
+{
+    "name": "AutoGPTQ",
+    "short_name": "orca",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/TheBloke/orca_mini_13B-GPTQ",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
