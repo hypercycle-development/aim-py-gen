@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/docs/diffusers/en/api/pipelines/auto_pipeline
+endpoints:
+- documentation: Enter text describing an image and return an image.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Generate
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: '"test/monkey.png"'
+    test_shim: shims.file.base64_to_file
+  request_parameters:
+  - label: ''
+    name: prompt
+    shim: text
+    test: '"A monkey dancing in a club"'
+    test_shim: text
+  uri: /generate
+model_module: shims.diffusers
+model_name: diffusers
+model_object: AutoPipeline
+model_object_args: ()
+project_description: Stable diffusers text to image.
+project_name: diffusers-aim
+project_name_camelcase: DiffusersAim
+project_port: '4000'
+short_model_name: sdiff

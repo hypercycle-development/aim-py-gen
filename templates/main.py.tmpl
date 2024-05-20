@@ -3,8 +3,7 @@ import os
 import subprocess
 import tempfile
 import json
-
-from utils import audio
+import shims
 
 from {{model_module}} import {{model_object}}
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
@@ -29,10 +28,10 @@ class {{project_name_camelcase}}(SimpleQueue):
     )
     async def {{endpoint.name}}(self, request):
         body = await request.json()
-        {% for param in endpoint.request_parameters -%}
+        {% for param in endpoint.request_parameters %}
         {{param.name}} = body["{{param.name}}"]
-        {% if param.type == "wav" -%}
-        {{param.name}} = audio.wav_to_torch({{param.name}})
+        {% if param.shim.startswith("shims") -%}
+        {{param.name}} = {{param.shim}}({{param.name}})
         {%- endif %}
         {%- endfor %}
         costs = [
@@ -49,11 +48,18 @@ class {{project_name_camelcase}}(SimpleQueue):
         {{param.name}}{{ "," if not loop.last }}
         {%- endfor -%}
         )
-        spoken, duration = {{endpoint.output.type}}(result)
-        costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], duration * 4)
-        costs[0]["used"] = duration * 4
+        {%- if endpoint.output.shim.startswith("shims") %}
+        response, cost = {{endpoint.output.shim}}(result)
+        {%- elif endpoint.output.shim.startswith("map") %}
+        response = result["{{endpoint.output.shim[4:]}}"]
+        cost = len(response.split(" "))
+        {% else %}
+        response = result
+        {% endif %}
+        costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
+        costs[0]["used"] = cost
         return JSONResponseCORS(
-            {"{{endpoint.output.name}}": spoken}, costs=costs
+            {"{{endpoint.output.name}}": response}, costs=costs
         )
     {% endfor %}
 

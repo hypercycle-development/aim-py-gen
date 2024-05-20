@@ -6,13 +6,18 @@ import numpy as np
 import tempfile
 from scipy.io.wavfile import read
 
-def wav_to_file(data):
+def base64_to_wav(data):
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as file:
         file.write(base64.urlsafe_b64decode(data))
     return file.name
 
+def wav_to_base64(filename):
+    with open(filename, "rb") as file:
+        data = file.read()
+    return base64.urlsafe_b64encode(data).decode("utf-8")
+
 def wav_to_torch(data):
-    sampling_rate, data = read(wav_to_file(data))
+    sampling_rate, data = read(base64_to_wav(data))
     if data.dtype == np.int32:
         norm_fix = 2 ** 31
     elif data.dtype == np.int16:

@@ -1,0 +1,8 @@
+{
+    "name": "AutoModel",
+    "short_name": "llm",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/huggyllama/llama-7b",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
