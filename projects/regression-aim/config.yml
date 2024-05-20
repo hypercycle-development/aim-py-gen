@@ -1,0 +1,31 @@
+doc_url: https://www.statsmodels.org/stable/examples/notebooks/generated/ols.html
+endpoints:
+- documentation: Perform OLS regression on lists of x and y values and return the
+    slope and intercept.
+  input_method: POST
+  is_public: y
+  method: predict
+  name: Predict
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: ''
+    test_shim: text
+  output_test_shim: text
+  request_parameters:
+  - label: ''
+    name: data
+    shim: text
+    test: '{"x": [1, 2, 3, 4, 5], "y": [1, 2, 3, 4, 5]}'
+    test_shim: text
+  uri: /predict
+model_module: shims.OLS
+model_name: statsmodels
+model_object: OLS
+model_object_args: ()
+project_description: OLS regression.
+project_name: regression-aim
+project_name_camelcase: RegressionAim
+project_port: '4000'
+short_model_name: ols

@@ -1,0 +1,34 @@
+doc_url: https://huggingface.co/TheBloke/orca_mini_13B-GPTQ
+endpoints:
+- documentation: Enter a system prompt containing instructions and user text to process.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Generate
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: prompt
+    shim: text
+    test: 'test/prompt.txt'
+    test_shim: shims.file.file_to_text
+  - label: ''
+    name: text
+    shim: text
+    test: 'test/user.txt'
+    test_shim: shims.file.file_to_text
+  uri: /generate
+model_module: shims.gptq
+model_name: auto-gptq
+model_object: AutoGPTQ
+model_object_args: ("TheBloke/OpenOrca_Preview1-200k-GPT4_LLaMA-13B-GPTQ", "model")
+project_description: Orca text processing.
+project_name: orca-aim
+project_name_camelcase: OrcaAim
+project_port: '4000'
+short_model_name: orca

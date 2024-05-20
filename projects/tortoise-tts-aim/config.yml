@@ -1,22 +1,23 @@
-doc_url: https://tortoise.ai
+doc_url: https://github.com/neonbjb/tortoise-tts
 endpoints:
 - documentation: Convert text and a voice sample to the text spoken in the sample
     voice
   input_method: POST
   is_public: y
   method: tts_with_preset
-  name: speak
+  name: Speak
   output:
-    array: n
     label: ''
     name: speech
-    test: test/speech.wav
-    type: audio.torch_to_wav
+    shim: shims.audio.torch_to_wav
+    test: '"test/speech.wav"'
+    test_shim: shims.file.base64_to_file
   request_parameters:
   - label: ''
     name: message
-    test: The quick brown fox jumped over the lazy dog
-    type: text
+    shim: text
+    test: '"The quick brown fox jumped over the lazy dog"'
+    test_shim: text
   uri: /speak
 model_module: tortoise.api
 model_name: tortoise-tts

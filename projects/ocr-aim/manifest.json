@@ -1,0 +1,8 @@
+{
+    "name": "Reader",
+    "short_name": "ocr",
+    "version": "0.1",
+    "documentation_url": "https://pypi.org/project/easyocr",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
