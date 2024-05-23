@@ -1,0 +1,14 @@
+diffusers
+torchvision
+pillow
+numpy
+opencv-python
+scipy
+torch
+torchaudio
+transformers
+accelerate
+protobuf
+argparse
+
+-e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim
