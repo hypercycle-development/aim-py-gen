@@ -1,0 +1,8 @@
+{
+    "name": "ControlNetModel, StableDiffusionXLControlNetPipeline, AutoencoderKL",
+    "short_name": "misto",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/TheMistoAI/MistoLine",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
