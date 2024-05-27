@@ -8,15 +8,16 @@ endpoints:
   output:
     label: ''
     name: text
-    test: ''
     shim: map.text
+    test: ''
+    test_shim: text
+  output_test_shim: text
   request_parameters:
   - label: ''
     name: voice
-    test: test/speech.wav
-    test_shim : shims.audio.wav_to_base64
     shim: shims.audio.base64_to_wav
-  output_test_shim: text
+    test: test/speech.wav
+    test_shim: shims.audio.wav_to_base64
   uri: /transcribe
 model_module: whisper
 model_name: git+https://github.com/openai/whisper.git

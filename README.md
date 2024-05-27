@@ -146,7 +146,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/tortoise-tts-aim/test.py
+PYTHONPATH=$PWD python3 projects/tortoise-tts-aim/test.py
 ```
 
 ## Example: Whisper Speech to Text
@@ -222,7 +222,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/whisper-aim/test.py
+PYTHONPATH=$PWD python3 projects/whisper-aim/test.py
 ```
 
 ## Example: OCR Image to Text
@@ -298,7 +298,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/ocr-aim/test.py
+PYTHONPATH=$PWD python3 projects/ocr-aim/test.py
 ```
 
 ## Example: Regression Model
@@ -376,7 +376,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/regression-aim/test.py
+PYTHONPATH=$PWD python3 projects/regression-aim/test.py
 ```
 
 ## Example: Stable Diffusion Text to Image
@@ -455,7 +455,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/diffusers-aim/test.py
+PYTHONPATH=$PWD python3 projects/diffusers-aim/test.py
 ```
 
 ## Example: Llama Questions and Answers
@@ -532,7 +532,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/llama-aim/test.py
+PYTHONPATH=$PWD python3 projects/llama-aim/test.py
 ```
 
 ## Example: Orca Text Processing
@@ -621,7 +621,7 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/orca-aim/test.py
+PYTHONPATH=$PWD python3 projects/orca-aim/test.py
 ```
 
 ### Run Time Problem
@@ -708,5 +708,5 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ### Test the Application
 
 ```bash
-python3 projects/sentiment-aim/test.py
+PYTHONPATH=$PWD python3 projects/sentiment-aim/test.py
 ```
