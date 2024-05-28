@@ -1,0 +1,8 @@
+{
+    "name": "DecompileAssembly",
+    "short_name": "llmdecompiler",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/LLM4Binary/llm4decompile-6.7b-v1.5",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

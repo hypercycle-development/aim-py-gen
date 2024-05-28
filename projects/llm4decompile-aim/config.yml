@@ -1,0 +1,11 @@
+doc_url: https://huggingface.co/LLM4Binary/llm4decompile-6.7b-v1.5
+model_module: shims.decompiler
+model_name: llm4decompile
+model_object: DecompileAssembly
+model_object_args: ()
+project_description: LLM4Decompile aims to decompile x86 assembly instructions into
+  C.
+project_name: llm4decompile-aim
+project_name_camelcase: Llm4DecompileAim
+project_port: '4000'
+short_model_name: llmdecompiler
