@@ -1,0 +1,8 @@
+{
+    "name": "Pipeline",
+    "short_name": "summary",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/facebook/bart-large-cnn",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

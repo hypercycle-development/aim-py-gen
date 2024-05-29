@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/facebook/bart-large-cnn
+model_module: shims.pipeline
+model_name: transformers
+model_object: Pipeline
+model_object_args: ("summarization", model="facebook/bart-large-cnn")
+project_description: This is ai is useful from create summaries of long form text
+project_name: text-summary-aim
+project_name_camelcase: TextSummaryAim
+project_port: '4000'
+short_model_name: summary
+endpoints:
+- documentation: Enter text and get a summary.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Summarize
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: 'summary'
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: message
+    shim: text
+    test: '"lorem ispsum...."'
+    test_shim: text
+  uri: /summarize
