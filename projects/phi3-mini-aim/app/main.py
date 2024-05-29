@@ -32,8 +32,8 @@ class Phi3MiniAim(SimpleQueue):
             }
         }, "documentation": "Enter a system prompt containing instructions and user text to process."
     })
-    def generate(self, request):
-        data = request.json()
+    async def generate(self, request):
+        data = await request.json()
         if "messages" not in data:
             return JSONResponseCORS({"error": "Invalid request. 'messages' field is missing."}, status_code=400)
         inputdata = data["messages"]
