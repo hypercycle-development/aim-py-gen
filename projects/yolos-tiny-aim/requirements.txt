@@ -1,4 +1,5 @@
-yolos-tiny
+transformers
+requests
 scipy
 torch
 torchaudio
