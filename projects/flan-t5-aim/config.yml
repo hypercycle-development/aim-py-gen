@@ -1,0 +1,28 @@
+doc_url: https://huggingface.co/google/flan-t5-large
+endpoints:
+- documentation: ''
+  input_method: POST
+  is_public: y
+  method: generate
+  name: translation
+  output:
+    label: ''
+    name: n
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters: []
+  uri: /translate
+model_module: shims.transformers
+model_name: FLAN-T5
+model_object: FlanT5Large
+model_object_args: ()
+project_description: Flan-PaLM 540B achieves state-of-the-art performance on several
+  benchmarks, such as 75.2% on five-shot MMLU. We also publicly release Flan-T5 checkpoints,1
+  which achieve strong few-shot performance even compared to much larger models, such
+  as PaLM 62B. Overall, instruction finetuning is a general method for improving the
+  performance and usability of pretrained language models.
+project_name: flan-t5-aim
+project_name_camelcase: FlanT5Aim
+project_port: '4000'
+short_model_name: flan
