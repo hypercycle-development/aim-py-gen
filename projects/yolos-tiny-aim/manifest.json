@@ -1,0 +1,8 @@
+{
+    "name": "YolosObjectDetection",
+    "short_name": "yolos",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/hustvl/yolos-tiny",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
