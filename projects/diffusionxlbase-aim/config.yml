@@ -1,0 +1,33 @@
+doc_url: https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+endpoints:
+- documentation: ''
+  input_method: POST
+  is_public: y
+  method: generate
+  name: generate
+  output:
+    label: ''
+    name: image_url
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: prompt
+    name: prompt
+    shim: text
+    test: ''
+    test_shim: text
+  uri: /generate
+model_module: shims.diffusers
+model_name: stabilityai/stable-diffusion-xl-base-1.0
+model_object: StableDiffXl
+model_object_args: ()
+project_description: 'SDXL consists of an ensemble of experts pipeline for latent
+  diffusion: In a first step, the base model is used to generate (noisy) latents,
+  which are then further processed with a refinement model (available here: https://huggingface.co/stabilityai/stable-diffusion-xl-refiner-1.0/)
+  specialized for the final denoising steps. Note that the base model can be used
+  as a standalone module.'
+project_name: diffusionxlbase-aim
+project_name_camelcase: DiffusionxlbaseAim
+project_port: '4000'
+short_model_name: diffxl
