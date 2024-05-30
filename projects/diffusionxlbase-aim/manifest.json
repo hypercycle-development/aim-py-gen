@@ -1,0 +1,8 @@
+{
+    "name": "StableDiffXl",
+    "short_name": "diffxl",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
