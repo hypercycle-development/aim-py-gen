@@ -2,6 +2,7 @@ import os
 import shutil
 import json
 import sys
+from collections.abc import Mapping, Sequence
 from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator
 from lib.utils import snake_to_camel
 from jinja2 import Environment, PackageLoader, select_autoescape
@@ -55,7 +56,39 @@ with open(manifest_path, 'w') as file:
     json.dump(manifest, file, indent = 4)
 args['manifest_string'] = json.dumps(manifest)
 
-shutil.copytree("shims", "projects/" + args['project_name'] + "/shims", dirs_exist_ok=True)  
+shims = []
+
+def findshims(obj):
+    if isinstance(obj, Mapping):
+        for key in obj:
+            value = obj[key]
+            if isinstance(value, str):
+                if value.startswith("shims"):
+                    shims.append(value)
+            elif isinstance(value, (Mapping, Sequence)):
+                findshims(value)
+    elif isinstance(obj, Sequence):
+        for value in obj:
+            if isinstance(value, str):
+                if value.startswith("shims"):
+                    shims.append(value)
+            elif isinstance(value, (Mapping, Sequence)):
+                findshims(value)
+
+findshims(args)
+if len(shims) > 0:
+    packages = {}
+    shimdir = 'projects/' + args['project_name'] + '/app/shims'
+    os.makedirs(shimdir, exist_ok=True)
+    for shim in shims:
+        parts = shim.split('.')
+        shutil.copy('shims/' + parts[1] + '.py', shimdir)
+        packages[parts[1]] = ""
+    file = open(shimdir + '/__init__.py', 'w')
+    for package in packages:
+        file.write('import shims.' + package + "\n")
+    file.close()
+
 generate(args['project_name'], 'main.py.tmpl', 'app/main.py', {**args, **manifest})
 generate(args['project_name'], 'Dockerfile.tmpl', 'Dockerfile', {**args, **manifest})
 generate(args['project_name'], 'requirements.txt.tmpl', 'requirements.txt', {**args, **manifest})
