@@ -1,0 +1,8 @@
+{
+    "name": "FlanT5Large",
+    "short_name": "flan",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/google/flan-t5-large",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
