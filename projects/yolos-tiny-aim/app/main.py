@@ -1,0 +1,55 @@
+import base64
+import os
+import subprocess
+import tempfile
+import json
+import shims
+
+from shims.transformers import YolosObjectDetection
+from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
+
+PORT = int(os.environ.get("PORT", "4000"))
+
+class YolosTinyAim(SimpleQueue):
+    manifest = {}
+
+    def __init__(self):
+        self.model = YolosObjectDetection()
+        self.manifest = json.loads('{"name": "YolosObjectDetection", "short_name": "yolos", "version": "0.1", "documentation_url": "https://huggingface.co/hustvl/yolos-tiny", "license": "Open", "terms_of_service": "https://example.com/tos"}')
+
+    
+    @aim_uri(
+        uri="/detection",
+        methods=["POST"],
+        endpoint_manifest={
+            "input_headers": {},
+            "documentation": ""
+        },
+    )
+    async def detect(self, request):
+        body = await request.json()
+        
+        image_url = body["image_url"]
+        
+        costs = [
+            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
+        ]
+        if request.headers.get("cost_only"):
+            return JSONResponseCORS({"costs": costs})
+        costs[0]["used"] = 0
+        result = self.model.object_recognition(image_url)
+        response = result
+        cost = 0
+        costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
+        costs[0]["used"] = cost
+        return JSONResponseCORS(
+            {"results": response}, costs=costs
+        )
+    
+
+def main():
+    app = YolosTinyAim()
+    app.run(uvicorn_kwargs={"port": PORT, "host": "0.0.0.0"})
+
+if __name__ == "__main__":
+    main()
