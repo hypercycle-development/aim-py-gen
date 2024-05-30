@@ -29,7 +29,9 @@ class YolosTinyAim(SimpleQueue):
     async def detect(self, request):
         body = await request.json()
         
-        image_url = body["image_url"]
+        image_url = body.get("image_url")
+        if not image_url:
+            return JSONResponseCORS({"error": "Missing image_url parameter"}, status_code=400)
         
         costs = [
             {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
