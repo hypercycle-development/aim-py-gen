@@ -1,0 +1,11 @@
+doc_url: https://huggingface.co/TheMistoAI/MistoLine
+model_module: shims.diffusers
+model_name: diffussers
+model_object: ControlNetModel, StableDiffusionXLControlNetPipeline, AutoencoderKL
+model_object_args: ()
+project_description: A Aim that provides access to versitiles and Robust SDXL-ControlNet
+  Model for Adaptable Line Art Conditioning.
+project_name: mistoailine-aim
+project_name_camelcase: MistoailineAim
+project_port: '4000'
+short_model_name: misto
