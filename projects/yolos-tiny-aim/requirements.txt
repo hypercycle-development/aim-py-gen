@@ -1,4 +1,5 @@
 transformers
+pillow
 requests
 scipy
 torch
