@@ -1,0 +1,8 @@
+{
+    "name": "BriaBackgroundRemoval",
+    "short_name": "bria",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/briaai/RMBG-1.4",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

@@ -1,0 +1,31 @@
+doc_url: https://huggingface.co/briaai/RMBG-1.4
+endpoints:
+- documentation: ''
+  input_method: POST
+  is_public: y
+  method: remove_background
+  name: /removal
+  output:
+    label: ''
+    name: image_base64
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: image_url
+    shim: text
+    test: ''
+    test_shim: text
+  uri: /removal
+model_module: shims.transformers
+model_name: bria
+model_object: BriaBackgroundRemoval
+model_object_args: ()
+project_description: RMBG v1.4 is our state-of-the-art background removal model, designed
+  to effectively separate foreground from background in a range of categories and
+  image types.
+project_name: bria-aim
+project_name_camelcase: BriaAim
+project_port: '4000'
+short_model_name: bria
