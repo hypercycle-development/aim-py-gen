@@ -1,5 +1,6 @@
 scipy
 torch
+torchvision
 torchaudio
 accelerate
 protobuf
