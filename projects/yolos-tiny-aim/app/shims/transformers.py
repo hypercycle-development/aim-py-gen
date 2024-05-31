@@ -29,9 +29,6 @@ class YolosObjectDetection():
         inputs = self.image_processor(images=image, return_tensors="pt")
         outputs = self.model(**inputs)
 
-        # logits = outputs.logits
-        # bboxex = outputs.pred_boxes
-
         objects_recognized = []
         
         target_sizes = torch.tensor([image.size[::-1]])
@@ -41,10 +38,10 @@ class YolosObjectDetection():
             item = self.model.config.id2label[label.item()]
             confidence = round(score.item(), 3)
             
-            objects_recognized.append((score, label, box, item,  confidence))
-            # print(
-            #     f"Detected {item} with confidence "
-            #     f"{confidence} at location {box}"
-            # )
+            objects_recognized.append({
+                "item": item,
+                "confidence": confidence,
+                "box": box
+            })
 
         return objects_recognized
