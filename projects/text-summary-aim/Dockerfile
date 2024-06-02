@@ -30,4 +30,4 @@ COPY shims/ shims/
 
 EXPOSE 4000/tcp
 
-CMD ["tail", "-f", "/dev/null"]
+CMD python3 main.py

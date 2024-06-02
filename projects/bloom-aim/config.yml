@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/bigscience/bloom
+model_module: shims.pipeline
+model_name: bloom
+model_object: Pipeline
+model_object_args: ("text-generation", model="bigscience/bloom")
+project_description: BigScience Large Open-science Open-access Multilingual Language Model
+project_name: bloom-aim
+project_name_camelcase: BloomAim
+project_port: '4000'
+short_model_name: bloom
+endpoints:
+- documentation: Enter text and get a generated continuation in over 40+ languages.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Generate
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: 'A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that uses the word whatpu is: We were traveling in Africa and we saw these very cute whatpus. | To do a "farduddle" means to jump up and down really fast. An example of a sentence that uses the word farduddle is: At his apartment, we did a farduddle all over the place. "Lulubelle'
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: prompt
+    shim: text
+    test: 'A "whatpu" is a small, furry animal native to Tanzania. An example of a sentence that uses the word whatpu is: We were traveling in Africa and we saw these very cute whatpus. | To do a "farduddle" means to jump up and down really fast. An example of a sentence that uses the word farduddle is:'
+    test_shim: text
+uri: /generate
