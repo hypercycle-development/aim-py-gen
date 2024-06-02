@@ -31,7 +31,7 @@ class BriaBackgroundRemoval():
         self.model.eval()  # Set model to evaluation mode
         
     # Function to preprocess the image
-    def preprocess_image(im: np.ndarray, model_input_size: list) -> torch.Tensor:
+    def preprocess_image(self, im: np.ndarray, model_input_size: list) -> torch.Tensor:
         if len(im.shape) < 3:
             im = im[:, :, np.newaxis]
         if im.shape[2] == 1:  # if single channel, repeat to make it 3 channels
@@ -43,7 +43,7 @@ class BriaBackgroundRemoval():
         return image
 
     # Function to postprocess the image
-    def postprocess_image(result: torch.Tensor, im_size: list) -> np.ndarray:
+    def postprocess_image(self, result: torch.Tensor, im_size: list) -> np.ndarray:
         result = torch.squeeze(F.interpolate(result, size=im_size, mode='bilinear'), 0)
         result = (result - result.min()) / (result.max() - result.min())
         im_array = (result * 255).permute(1, 2, 0).cpu().data.numpy().astype(np.uint8)
