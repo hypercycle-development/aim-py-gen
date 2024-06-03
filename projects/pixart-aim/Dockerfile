@@ -2,9 +2,7 @@ FROM python:3.8.17-slim-bullseye
 
 ENV DEBIAN_FRONTEND=1
 LABEL GPUS=1 GPU_MEMORY=8GB
-LABEL description="PixArt-Σ consists of pure transformer blocks for latent diffusion: It can directly generate 1024px, 2K and 4K images from text prompts within a single sampling process.
-
-"
+LABEL description="PixArt-Σ consists of pure transformer blocks for latent diffusion: It can directly generate 1024px, 2K and 4K images from text prompts within a single sampling process."
 
 WORKDIR /opt
 
