@@ -1,0 +1,8 @@
+{
+    "name": "PixartSigma",
+    "short_name": "pix",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/PixArt-alpha/PixArt-Sigma-XL-2-1024-MS",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
