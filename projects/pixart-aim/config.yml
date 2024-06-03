@@ -1,0 +1,31 @@
+doc_url: https://huggingface.co/PixArt-alpha/PixArt-Sigma-XL-2-1024-MS
+endpoints:
+- documentation: ''
+  input_method: POST
+  is_public: y
+  method: run_generation
+  name: generate_image
+  output:
+    label: ''
+    name: image_url
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: prompt
+    shim: text
+    test: ''
+    test_shim: text
+  uri: /generate
+model_module: shims.diffusers
+model_name: pixart
+model_object: PixartSigma
+model_object_args: ()
+project_description: "PixArt-\u03A3 consists of pure transformer blocks for latent\
+  \ diffusion: It can directly generate 1024px, 2K and 4K images from text prompts\
+  \ within a single sampling process.\n\n"
+project_name: pixart-aim
+project_name_camelcase: PixartAim
+project_port: '4000'
+short_model_name: pix
