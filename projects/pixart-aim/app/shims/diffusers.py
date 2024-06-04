@@ -32,7 +32,7 @@ class PixartSigmaPipeline:
         self.model.transformer = torch.compile(self.model.transformer, mode="reduce-overhead", fullgraph=True)
         self.model.enable_model_cpu_offload()
     
-    def generate(self, prompt):
+    def run_generation(self, prompt):
         image = self.model(prompt, height=512, width=512, num_inference_steps=10).images[0]
         buffered = io.BytesIO()
         image.save(buffered, format="PNG")
