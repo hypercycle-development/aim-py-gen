@@ -1,0 +1,11 @@
+doc_url: https://huggingface.co/Corcelio/mobius
+model_module: shims.diffusers
+model_name: mobius
+model_object: MobiusXLPipeline
+model_object_args: ()
+project_description: Mobius, a diffusion model that pushes the boundaries of domain-agnostic
+  debiasing and representation realignment.
+project_name: mobius-aim
+project_name_camelcase: MobiusAim
+project_port: '4000'
+short_model_name: mobius

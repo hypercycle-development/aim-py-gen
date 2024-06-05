@@ -1,0 +1,8 @@
+{
+    "name": "MobiusXLPipeline",
+    "short_name": "mobius",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/Corcelio/mobius",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
