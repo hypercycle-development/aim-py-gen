@@ -1,0 +1,8 @@
+{
+    "name": "CodeQwen",
+    "short_name": "codeq",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/Qwen/CodeQwen1.5-7B-Chat",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
