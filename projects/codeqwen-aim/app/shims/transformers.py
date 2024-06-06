@@ -21,7 +21,7 @@ class CodeQwen:
             torch_dtype="auto",
             device_map="auto"
         )
-        self.model.tokenizer = AutoTokenizer.from_pretrained("Qwen/CodeQwen1.5-7B-Chat")
+        self.tokenizer = AutoTokenizer.from_pretrained("Qwen/CodeQwen1.5-7B-Chat")
     
     def chat(self, prompt, messages):
         messages = messages + [
