@@ -17,7 +17,7 @@ class CodeqwenAim(SimpleQueue):
         self.model = CodeQwen()
         self.manifest = json.loads('{"name": "CodeQwen", "short_name": "codeq", "version": "0.1", "documentation_url": "https://huggingface.co/Qwen/CodeQwen1.5-7B-Chat", "license": "Open", "terms_of_service": "https://example.com/tos"}')
 
-    @aim_uri(uri="/chat", methods=["POST"], endpoint_manifest={"documentation": "Chat with CodeQwen."}, example_calls=[{"prompt": "How to create a function in Python?", "messages": [{"role": "system", "content": "You are a helpful assistant."}, {"role": "user", "content": "Write a quicksort algorithm in python."}]}])
+    @aim_uri(uri="/chat", methods=["POST"], endpoint_manifest={"documentation": "Chat with CodeQwen."})
     async def chat(self, request):
         body = await request.json()
         prompt = body.get("prompt")
