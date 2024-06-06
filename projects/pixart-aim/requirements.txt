@@ -1,0 +1,13 @@
+diffusers>=0.28.0
+transformers
+accelerate
+safetensors
+sentencepiece
+scipy
+torch
+torchaudio
+transformers
+accelerate
+protobuf
+
+-e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim
