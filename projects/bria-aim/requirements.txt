@@ -1,0 +1,14 @@
+scipy
+torch
+torchvision
+torchaudio
+accelerate
+protobuf
+pillow
+numpy
+typing
+scikit-image
+huggingface_hub
+transformers>=4.39.1
+
+-e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim
