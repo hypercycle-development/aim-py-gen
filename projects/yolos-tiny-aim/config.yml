@@ -1,0 +1,32 @@
+doc_url: https://huggingface.co/hustvl/yolos-tiny
+endpoints:
+- documentation: ''
+  input_method: POST
+  is_public: y
+  method: object_recognition
+  name: detect
+  output:
+    label: ''
+    name: results
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: image_url
+    shim: text
+    test: ''
+    test_shim: text
+  uri: /detection
+model_module: shims.transformers
+model_name: yolos-tiny
+model_object: YolosObjectDetection
+model_object_args: ()
+project_description: 'YOLOS model fine-tuned on COCO 2017 object detection (118k annotated
+  images). It was introduced in the paper You Only Look at One Sequence: Rethinking
+  Transformer in Vision through Object Detection by Fang et al. and first released
+  in this repository.'
+project_name: yolos-tiny-aim
+project_name_camelcase: YolosTinyAim
+project_port: '4000'
+short_model_name: yolos
