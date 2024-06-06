@@ -1,0 +1,11 @@
+transformers
+pillow
+requests
+scipy
+torch
+torchaudio
+transformers
+accelerate
+protobuf
+
+-e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim
