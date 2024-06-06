@@ -1,0 +1,12 @@
+doc_url: https://huggingface.co/Qwen/CodeQwen1.5-7B-Chat
+model_module: shims.transformers
+model_name: transformers
+model_object: CodeQwen
+model_object_args: ()
+project_description: CodeQwen1.5 is the Code-Specific version of Qwen1.5. It is a
+  transformer-based decoder-only language model pretrained on a large amount of data
+  of codes.
+project_name: codeqwen-aim
+project_name_camelcase: CodeqwenAim
+project_port: '4000'
+short_model_name: codeq
