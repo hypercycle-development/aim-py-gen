@@ -1,0 +1,13 @@
+doc_url: https://huggingface.co/mixedbread-ai/mxbai-embed-large-v1
+model_module: shims.transformers
+model_name: transformers
+model_object: BartLarge
+model_object_args: ()
+project_description: 'Here, we provide several ways to produce sentence embeddings.
+  Please note that you have to provide the prompt Represent this sentence for searching
+  relevant passages: for query if you want to use it for retrieval. Besides that you
+  don''t need any prompt.'
+project_name: bart-large-aim
+project_name_camelcase: BartLargeAim
+project_port: '4000'
+short_model_name: bart
