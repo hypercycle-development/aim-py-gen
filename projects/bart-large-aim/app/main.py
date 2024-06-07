@@ -17,7 +17,7 @@ class BartLargeAim(SimpleQueue):
         self.model = BartLarge()
         self.manifest = json.loads('{"name": "BartLarge", "short_name": "bart", "version": "0.1", "documentation_url": "https://huggingface.co/mixedbread-ai/mxbai-embed-large-v1", "license": "Open", "terms_of_service": "https://example.com/tos"}')
 
-    @aim_uri(uri="/summarize", methods=["POST"])
+    @aim_uri(uri="/summarize", methods=["POST"], endpoint_manifest={"documentation": "Writes a resume from an article."})
     async def summarize(self, request):
         data = await request.json()
         inputdata = data.get("input", None)
