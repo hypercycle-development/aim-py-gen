@@ -20,26 +20,26 @@ class MixedbreadAim(SimpleQueue):
     @aim_uri(uri="/encode", methods=["POST"], 
         endpoint_manifest={
             "documentation": "Searching relevant passages and their similarity scores throuht multiple sentences.",
-        },
-        example_calls=[
-            {
-                "method": "POST",
-                "query": "",
-                "headers": "",
-                "body": {
-                    "prompt": "A man is eating a piece of bread",
-                    "docs": [
-                        "A man is eating food.",
-                        "A man is eating pasta.",
-                        "The girl is carrying a baby.",
-                        "A man is riding a horse.",
-                    ]
-                },
-                "output": {
-                    "results": []
+            "example_calls": [
+                {
+                    "method": "POST",
+                    "query": "",
+                    "headers": "",
+                    "body": {
+                        "prompt": "A man is eating a piece of bread",
+                        "docs": [
+                            "A man is eating food.",
+                            "A man is eating pasta.",
+                            "The girl is carrying a baby.",
+                            "A man is riding a horse.",
+                        ]
+                    },
+                    "output": {
+                        "results": []
+                    }
                 }
-            }
-        ]
+            ]
+        },
     )
     async def encode(self, request):
         body = await request.json()
