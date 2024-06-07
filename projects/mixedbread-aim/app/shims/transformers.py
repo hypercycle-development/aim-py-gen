@@ -1,9 +1,8 @@
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, Automodel
+from transformers import AutoTokenizer, AutoModel
 
 from typing import Dict
 import numpy as np
-from transformers import AutoModel, AutoTokenizer
 from sentence_transformers.util import cos_sim
 
 class MixedBreadAi:
