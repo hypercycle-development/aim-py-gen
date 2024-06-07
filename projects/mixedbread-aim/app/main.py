@@ -35,7 +35,7 @@ class MixedbreadAim(SimpleQueue):
                         ]
                     },
                     "output": {
-                        "results": []
+                        "results": [0.7919578552246094,0.6369279026985168,0.16512005031108856,0.3620778024196625]
                     }
                 }
             ]
@@ -63,7 +63,7 @@ class MixedbreadAim(SimpleQueue):
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost
         return JSONResponseCORS(
-            {"message": result}, costs=costs
+            {"results": result[0]}, costs=costs
         )
 
 def main():
