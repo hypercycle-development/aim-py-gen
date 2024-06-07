@@ -1,0 +1,8 @@
+{
+    "name": "BartLarge",
+    "short_name": "bart",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/mixedbread-ai/mxbai-embed-large-v1",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
