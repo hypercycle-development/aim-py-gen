@@ -1,0 +1,10 @@
+doc_url: https://huggingface.co/mixedbread-ai/mxbai-embed-large-v1
+model_module: shims.transformers
+model_name: transformers
+model_object: MixedBreadAi
+model_object_args: ()
+project_description: The crispy sentence embedding family from mixedbread ai.
+project_name: mixedbread-aim
+project_name_camelcase: MixedbreadAim
+project_port: '4000'
+short_model_name: mxbai
