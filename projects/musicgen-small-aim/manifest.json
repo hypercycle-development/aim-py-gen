@@ -1,0 +1,8 @@
+{
+    "name": "FacebookMusicGenSmall",
+    "short_name": "musicgen",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/facebook/musicgen-small",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

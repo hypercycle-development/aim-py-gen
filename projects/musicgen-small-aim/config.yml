@@ -1,0 +1,15 @@
+doc_url: https://huggingface.co/facebook/musicgen-small
+model_module: transformers
+model_name: shims.transformers
+model_object: FacebookMusicGenSmall
+model_object_args: ()
+project_description: MusicGen is a text-to-music model capable of genreating high-quality
+  music samples conditioned on text descriptions or audio prompts. It is a single
+  stage auto-regressive Transformer model trained over a 32kHz EnCodec tokenizer with
+  4 codebooks sampled at 50 Hz. Unlike existing methods, like MusicLM, MusicGen doesn't
+  require a self-supervised semantic representation, and it generates all 4 codebooks
+  in one pass.
+project_name: musicgen-small-aim
+project_name_camelcase: MusicgenSmallAim
+project_port: '4000'
+short_model_name: musicgen
