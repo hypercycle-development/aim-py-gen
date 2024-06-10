@@ -15,7 +15,7 @@ class LightningAim(SimpleQueue):
 
     def __init__(self):
         self.model = SdXlLightning()
-        self.manifest = json.loads({
+        self.manifest = json.dumps({
             "name": "SdXlLightning", 
             "short_name": "lightning", 
             "version": "0.1", 
