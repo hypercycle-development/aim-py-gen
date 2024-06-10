@@ -15,14 +15,14 @@ class LightningAim(SimpleQueue):
 
     def __init__(self):
         self.model = SdXlLightning()
-        self.manifest = json.dumps({
+        self.manifest = json.dumps("""{
             "name": "SdXlLightning", 
             "short_name": "lightning", 
             "version": "0.1", 
             "documentation_url": "https://huggingface.co/ByteDance/SDXL-Lightning", 
             "license": "Open", 
             "terms_of_service": "https://example.com/tos"
-        })
+        }""")
 
     @aim_uri(uri="/generate", methods=["POST"], 
         endpoint_manifest={
