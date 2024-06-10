@@ -67,6 +67,8 @@ class SdXlLightning():
         except RuntimeError as e:
             print(f"An error occurred: {e}")
             if "CUDA out of memory" in str(e):
-                print("Reduce the image size or use a smaller model to avoid running out of memory.")
+                return "Reduce the image size or use a smaller model to avoid running out of memory.", 0
+            
         except Exception as e:
             print(f"An error occurred: {e}")
+            return "Something happened.", 0

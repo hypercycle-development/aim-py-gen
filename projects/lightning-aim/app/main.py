@@ -47,6 +47,8 @@ class LightningAim(SimpleQueue):
         if prompt is None:
             return JSONResponseCORS({"error": "Prompt is required"}, status_code=400)
         img_str, num_tokens = self.model.generate(prompt)
+        if img_str is None or num_tokens is None:
+            return JSONResponseCORS({"error": "Failed to generate image"}, status_code=500)
         return JSONResponseCORS({
             "image": img_str,
             "num_tokens": num_tokens
