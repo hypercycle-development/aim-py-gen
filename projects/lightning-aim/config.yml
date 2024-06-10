@@ -1,0 +1,11 @@
+doc_url: https://huggingface.co/ByteDance/SDXL-Lightning
+model_module: diffusers
+model_name: SDXL-Lightning
+model_object: SdXlLightning
+model_object_args: ()
+project_description: SDXL-Lightning is a lightning-fast text-to-image generation model.
+  It can generate high-quality 1024px images in a few steps.
+project_name: lightning-aim
+project_name_camelcase: LightningAim
+project_port: '4000'
+short_model_name: lightning
