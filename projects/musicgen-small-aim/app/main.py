@@ -24,7 +24,22 @@ class MusicgenSmallAim(SimpleQueue):
             "terms_of_service": "https://example.com/tos"}
         """)
     
-    @aim_uri(uri="/generate", methods=["POST"])
+    @aim_uri(uri="/generate", methods=["POST"],
+        endpoint_manifest={
+            "documentation": "Generate a clip of a song from a prompt",
+            "example_calls": [
+                {
+                    "method": "POST",
+                    "body": {
+                        "prompt": "lo-fi music with a soothing melody",
+                    },
+                    "output": {
+                        "image": "base64 encoded wav file",
+                    }
+                }
+            ]
+        }
+    )
     async def generate(self, request):
         data = await request.json()
         prompt = data.get("prompt", None)
