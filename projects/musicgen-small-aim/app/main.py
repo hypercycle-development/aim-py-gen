@@ -5,7 +5,7 @@ import tempfile
 import json
 import shims
 
-from transformers import FacebookMusicGenSmall
+from shims.transformers import FacebookMusicGenSmall
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
 PORT = int(os.environ.get("PORT", "4000"))
