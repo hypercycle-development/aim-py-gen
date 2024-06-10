@@ -8,7 +8,7 @@ from diffusers import (
     EulerDiscreteScheduler
 )
 import base64
-
+from PIL import Image
 from diffusers import (
     StableDiffusionXLPipeline
 )
@@ -57,9 +57,9 @@ class SdXlLightning():
             self.model.scheduler.config, timestep_spacing="trailing"
         )
 
-    def generate(self, prompt):
+    def generate(self, prompt, width=256, height=256):
         try:
-            image = self.model(prompt, num_inference_steps=4, guidance_scale=0).images[0]
+            image = self.model(prompt, num_inference_steps=4, guidance_scale=0, width=width, height=height).images[0]
             buffered = io.BytesIO()
             image.save(buffered, format="PNG")
             img_str = base64.urlsafe_b64encode(buffered.getvalue())
