@@ -1,0 +1,8 @@
+{
+    "name": "AnimagineXl",
+    "short_name": "animegine",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/cagliostrolab/animagine-xl-3.1",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}

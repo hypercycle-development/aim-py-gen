@@ -1,0 +1,13 @@
+doc_url: https://huggingface.co/cagliostrolab/animagine-xl-3.1
+model_module: shims.diffusers
+model_name: diffusers
+model_object: AnimagineXl
+model_object_args: ()
+project_description: Animagine XL 3.1 is an update in the Animagine XL V3 series,
+  enhancing the previous version, Animagine XL 3.0. This open-source, anime-themed
+  text-to-image model has been improved for generating anime-style images with higher
+  quality. It
+project_name: animegine-aim
+project_name_camelcase: AnimegineAim
+project_port: '4000'
+short_model_name: animegine
