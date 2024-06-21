@@ -89,7 +89,7 @@ There is a shell script that builds the image and pushes it to Docker Hub. The p
 ./build.sh projects/myapp-aim 0.1.0 hypercycle
 ```
 
-There is a GitHub action that performs a Docker build and push.
+There is a GitHub action that performs a Docker build and push. Use a web browser to navigate to [Hypercycle aim-py-gen Actions](https://github.com/hypercycle-development/aim-py-gen/actions). Select the **AIM CI** workflow. Select *Run workflow*. Enter the project directory, the Docker tag required, and the name of the Docker Hub repository for the application.
 
 ## Run the Application
 
