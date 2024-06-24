@@ -35,6 +35,6 @@ jobs:
         name: Build and push
         uses: docker/build-push-action@v6
         with:
-          push: false
+          push: true
           context: "./${{ github.event.inputs.aim_project }}"
           tags: '${{ github.event.inputs.aim_repository }}/${{ github.event.inputs.aim_version }}'
