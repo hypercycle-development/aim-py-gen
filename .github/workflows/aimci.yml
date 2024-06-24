@@ -37,4 +37,4 @@ jobs:
         with:
           push: true
           context: "./${{ github.event.inputs.aim_project }}"
-          tags: '${{ github.event.inputs.aim_repository }}/${{ github.event.inputs.aim_version }}'
+          tags: '${{ github.event.inputs.aim_repository }}:${{ github.event.inputs.aim_version }}'
