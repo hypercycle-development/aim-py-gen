@@ -1,0 +1,8 @@
+{
+    "name": "NlGpNokia",
+    "short_name": "nlgp",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/Nokia/nlgp-docstring",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
