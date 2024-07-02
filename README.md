@@ -65,6 +65,48 @@ A shim can be any of:
 * `shims.text.ocr_to_text` converts an OCR (position, string, accuracy) triplet list to a string and a cost.
 * `shims.audio.torch_to_wav` converts torch audio to a WAV file and a cost.
 
+## Generate Application
+
+Run the Python program to generate the application.
+
+```bash
+python3 generate.py myapp-aim
+```
+
+This generates the Python scripts to run the AIM. It also generates a test script.
+
+## Build Docker image
+
+There are several ways by which a Docker image can be built. There is a Python script that builds the image locally.
+
+```bash
+python3 build.py myapp-aim
+```
+
+There is a shell script that builds the image and pushes it to Docker Hub. The parameters are the project directory, the version number for the Docker image, and the name of the Docker Hub repository root.
+
+```bash
+./build.sh projects/myapp-aim 0.1.0 hypercycle
+```
+
+There is a GitHub action that performs a Docker build and push. Use a web browser to navigate to [Hypercycle aim-py-gen Actions](https://github.com/hypercycle-development/aim-py-gen/actions). Select the **AIM CI** workflow. Select *Run workflow*. Enter the project directory, the Docker tag required, and the name of the Docker Hub repository for the application. Hit *Run workflow*.
+
+## Run the Application
+
+```bash
+docker run -d --name myapp -p 4000:4000 myapp
+```
+
+The AIMs can take several minutes to start up. Wait until the `docker logs` output ends with a `Uvicorn running` message.
+
+## Test the Application
+
+Run the automatically generated Python script.
+
+```bash
+PYTHONPATH=$PWD python3 projects/myapp-aim/test.py
+```
+
 ## Transformers
 
 Generative Pre-trained Transformer (GPT) AI models can be loaded and run through Python wrapper classes called `transformers`. There are also `diffusers` wrappers that are built on transformers. There are several different transformer classes. These work by passing the name of the QI model to the transformer constructor. The wrapper has a `generate` method to run the model. This may require that the input and output data be tokenized to and from tensors.

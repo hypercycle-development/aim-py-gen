@@ -1,0 +1,40 @@
+name: AIM CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      aim_project:
+        description: 'AIM project directory e.g. projects/whisper-aim'
+        required: true
+      aim_version:
+        description: 'Docker image version tag to create'
+        required: true
+        default: 'latest'
+      aim_repository:
+        description: 'Docker registry name e.g. hypercycle/whisper-aim'
+        required: true
+        default: 'hypercycle'
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        name: "Checkout Repository"
+        uses: actions/checkout@v4
+      -
+        name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      -
+        name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+            username: ${{ secrets.DOCKER_USER }}
+            password: ${{ secrets.DOCKER_PASSWORD}}
+      -
+        name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          context: "./${{ github.event.inputs.aim_project }}"
+          tags: '${{ github.event.inputs.aim_repository }}:${{ github.event.inputs.aim_version }}'
