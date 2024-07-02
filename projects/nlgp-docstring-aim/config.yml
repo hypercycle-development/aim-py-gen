@@ -1,0 +1,33 @@
+doc_url: https://huggingface.co/Nokia/nlgp-docstring
+endpoints:
+- documentation: "Read python code in certain code context and intent to generate a \
+   \ prediction of the rest of the program.\n"
+  input_method: POST
+  is_public: y
+  method: run_generation
+  name: Generate
+  output:
+    label: ''
+    name: code_generated
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: prompt
+    shim: text
+    test: ''
+    test_shim: text
+  uri: /generate
+model_module: shims.transformers
+model_name: nlgp-docstring
+model_object: NlGpNokia
+model_object_args: ()
+project_description: "The NLGP docstring model was introduced in the paper Natural\
+  \ Language-Guided Programming. The model was trained on a collection of Jupyter notebooks\
+  \ and can be used to synthesize Python code that addresses a natural language intent\
+  \ in a certain code context (see the example below). Also see the NLGP natural model.\n\n"
+project_name: nlgp-docstring-aim
+project_name_camelcase: NlgpDocstringAim
+project_port: '4000'
+short_model_name: nlgp
