@@ -32,9 +32,19 @@ jobs:
             username: ${{ secrets.DOCKER_USER }}
             password: ${{ secrets.DOCKER_PASSWORD}}
       -
-        name: Build and push
+        name: Build and push amd64
         uses: docker/build-push-action@v6
         with:
           push: true
+          platforms: linux/amd64
           context: "./${{ github.event.inputs.aim_project }}"
-          tags: '${{ github.event.inputs.aim_repository }}:${{ github.event.inputs.aim_version }}'
+          tags: '${{ github.event.inputs.aim_repository }}:${{ github.event.inputs.aim_version }}-amd64'
+      -
+        name: Build and push arm64
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          platforms: linux/arm64
+          context: "./${{ github.event.inputs.aim_project }}"
+          tags: '${{ github.event.inputs.aim_repository }}:${{ github.event.inputs.aim_version }}-arm64'
+    
