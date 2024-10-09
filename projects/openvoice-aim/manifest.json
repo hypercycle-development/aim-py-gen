@@ -1,0 +1,8 @@
+{
+    "name": "OpenVoice V2",
+    "short_name": "OV2tts",
+    "version": "2",
+    "documentation_url": "https://github.com/myshell-ai/OpenVoice/",
+    "license": "MIT",
+    "terms_of_service": "https://github.com/myshell-ai/OpenVoice/blob/main/demo_part1.ipynb"
+}

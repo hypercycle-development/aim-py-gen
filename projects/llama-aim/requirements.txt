@@ -2,7 +2,6 @@ transformers
 scipy
 torch
 torchaudio
-transformers
 accelerate
 
 -e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim

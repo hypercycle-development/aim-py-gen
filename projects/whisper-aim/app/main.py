@@ -8,7 +8,7 @@ import shims
 from whisper import load_model
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
-PORT = int(os.environ.get("PORT", "4000"))
+PORT = int(os.environ.get("PORT", "4001"))
 
 class WhisperAim(SimpleQueue):
     manifest = {}
@@ -27,8 +27,8 @@ class WhisperAim(SimpleQueue):
         },
     )
     async def Transcribe(self, request):
+        print(request)
         body = await request.json()
-        
         voice = body["voice"]
         voice = shims.audio.base64_to_wav(voice)
         costs = [

@@ -17,7 +17,7 @@ import cv2
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
 
-PORT = int(os.environ.get("PORT", "4000"))
+PORT = int(os.environ.get("PORT", "4001"))
 
 class MistoailineAim(SimpleQueue):
     manifest = {}
