@@ -5,30 +5,54 @@ import tempfile
 import json
 import shims
 
-from shims.transformers import AutoModel
+from shims.transformers import ChatModel
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
 PORT = int(os.environ.get("PORT", "4000"))
+
+messages = [
+    {"role": "system", "content": "You are a helpful assistant. Answer concisely."},
+    {"role": "user", "content": "How many people live in Buenos Aires?"},
+]
 
 class LlamaAim(SimpleQueue):
     manifest = {}
 
     def __init__(self):
-        self.model = AutoModel("huggyllama/llama-7b")
-        self.manifest = json.loads('{"name": "AutoModel", "short_name": "llm", "version": "0.1", "documentation_url": "https://huggingface.co/huggyllama/llama-7b", "license": "Open", "terms_of_service": "https://example.com/tos"}')
+        self.model = ChatModel("huggyllama/llama-7b")
+        self.manifest = json.loads('{"name": "ChatModel", "short_name": "llm", "version": "0.1", "documentation_url": "https://huggingface.co/huggyllama/llama-7b", "license": "Open", "terms_of_service": "https://example.com/tos"}')
 
-    
     @aim_uri(
-        uri="/generate",
+        uri="/chat",
         methods=["POST"],
         endpoint_manifest={
             "input_headers": {},
-            "documentation": "Enter a question and get an answer."
+            "documentation": "Enter a question and get an answer.",
+            "example_calls": [
+                {
+                    "method": "POST",
+                    "body": {
+                        "messages": messages,
+                    },
+                    "output": {
+                        "result": [
+                            {
+                                "user": "How many people live in Buenos Aires?",
+                                "assistant": "Buenos Aires has a population of over 3,008,217."
+                            },
+                            {
+                                "user": "What is the most popular sport in that country?",
+                                "assistant": "Football (soccer) is their favorite game! The Argentine national team was world champion three times and also won two Olympic gold metals for football at Rio de Janeiro '64 and Tokyo `65. In addition to soccer they have other great sports as hockey or golf... But we can say it with certainty; Argentina loves playing games on grass fields!!! :-)\n\\end{code}"
+                            }
+                        ]
+                    },
+                }
+            ],
         },
     )
-    async def Generate(self, request):
+    async def Chat(self, request):
         body = await request.json()
-        question = body["question"]
+        question = body["messages"]
         
         costs = [
             {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
@@ -36,9 +60,10 @@ class LlamaAim(SimpleQueue):
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
         costs[0]["used"] = 0
-        response, cost = self.model.generate(question)
+        response, cost = self.model.chat(question)
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost
+
         return JSONResponseCORS(
             {"result": response}, costs=costs
         )
