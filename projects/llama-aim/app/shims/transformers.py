@@ -75,14 +75,14 @@ class ChatModel:
         if add_generation_prompt:
             prompt += "\n\nAssistant:"
 
-        return prompt
+        return prompt # example: "User: Hello\nAssistant: Hi\nUser: How are you?\nAssistant: I'm good, thanks!"
 
     def generate_response(self, formatted_prompt):
         # Tokenize input and generate model output
         inputs = self.tokenizer(formatted_prompt, return_tensors="pt").to(self.device)
         
         # Define tokens to avoid during generation
-        bad_words_ids = [self.tokenizer.encode(bad_word) for bad_word in bad_words]
+        bad_words_ids = [self.tokenizer.encode(bad_word, add_special_tokens=False) for bad_word in bad_words]
 
         # Generate output while avoiding specific tokens
         outputs = self.model.generate(
@@ -102,12 +102,18 @@ class ChatModel:
         return result
 
     def chat(self, messages):
+
+        def clean_response(response):
+            for bad_word in bad_words:
+                response = response.replace(bad_word, "")
+            return response.strip()
+
         # Format prompt based on the conversation history
         formatted_prompt = self.format_prompt(messages)
         
         # Generate response from the model
         full_response = self.generate_response(formatted_prompt)
-        assistant_response = full_response.split("Assistant:")[-1].strip()
+        assistant_response = clean_response(full_response).split("Assistant:")[-1].strip()
 
         # Prepare the updated conversation history
         conversation_history = []
