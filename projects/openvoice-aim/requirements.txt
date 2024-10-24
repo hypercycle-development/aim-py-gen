@@ -1,2 +1,12 @@
+scipy
+torch
+torchaudio
+transformers
+accelerate
+protobuf
+botocore>=1.29.0
+nltk
+unidic-lite
+
 git+https://github.com/myshell-ai/MeloTTS.git
 -e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim

@@ -3,7 +3,16 @@ import ssl
 import json
 import os
 import shims
-import model 
+import model
+
+import nltk
+
+# Download the resource if not already available
+nltk.download('averaged_perceptron_tagger_eng', download_dir='/usr/local/share/nltk_data')
+nltk.download('averaged_perceptron_tagger', download_dir='/usr/local/share/nltk_data')
+nltk.download('cmudict', download_dir='/usr/local/share/nltk_data')
+
+
 try:
     _create_unverified_https_context = ssl._create_unverified_context
 except AttributeError:
@@ -15,13 +24,11 @@ else:
 from melo.api import TTS
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
-PORT = int(os.environ.get("PORT", "4002"))
+PORT = int(os.environ.get("PORT", "4000"))
 
 
 class MeloTTSAIM(SimpleQueue):
-    # CPU is sufficient for real-time inference.
-    # You can set it manually to 'cpu' or 'cuda' or 'cuda:0' or 'mps'
-    device = 'auto' # Will automatically use GPU if available
+    device = 'auto'
     manifest = {}
     def __init__(self):
         self.model = model.TTS(language='EN', device='auto')
@@ -49,16 +56,13 @@ class MeloTTSAIM(SimpleQueue):
         costs[0]["used"] = 0
         speaker_ids = self.model.hps.data.spk2id
         audio, sampling_rate = self.model.tts_to_file(message, speaker_ids['EN-US'], speed=speed)
-        print(audio, sampling_rate)
-        # response, cost = shims.audio.wav_to_base64(result)
-        # costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
-        # costs[0]["used"] = cost
+        
         json_data = {
             "audio": audio,
             "sample_rate": sampling_rate
         }
         json_string = json.dumps(json_data)
-        print(json_string)
+
         return JSONResponseCORS(
             json_string, costs=costs
         )
@@ -70,11 +74,3 @@ def main():
 if __name__ == "__main__":
     main()
 
-# # English 
-# text = "Did you ever hear a folk tale about a giant turtle?"
-# model = TTS(language='EN', device=device)
-# speaker_ids = model.hps.data.spk2id
-
-# # American accent
-# output_path = 'en-us.wav'
-# model.tts_to_file(text, speaker_ids['EN-US'], output_path, speed=speed)

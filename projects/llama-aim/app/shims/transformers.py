@@ -61,16 +61,16 @@ class ChatModel:
         else:
             loop_messages = messages
 
-        prompt = system_message + "\n" if system_message else ""
+        prompt = system_message + "\n " if system_message else ""
         
         for idx, message in enumerate(loop_messages):
             if (message['role'] == 'user') != (idx % 2 == 0):
                 raise Exception('Conversation roles must alternate user/assistant/user/assistant/...')
 
             if message['role'] == 'user':
-                prompt += f"\n\nUser: {message['content'].strip()}"
+                prompt += f"\n\n User: {message['content'].strip()}"
             elif message['role'] == 'assistant':
-                prompt += f"\n\nAssistant: {message['content'].strip()}"
+                prompt += f"\n\n Assistant: {message['content'].strip()}"
 
         if add_generation_prompt:
             prompt += "\n\nAssistant:"

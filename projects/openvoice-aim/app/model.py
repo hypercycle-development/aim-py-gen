@@ -76,10 +76,10 @@ class TTS(nn.Module):
     @staticmethod
     def split_sentences_into_pieces(text, language, quiet=False):
         texts = split_sentence(text, language_str=language)
-        if not quiet:
-            print(" > Text split to sentences.")
-            print('\n'.join(texts))
-            print(" > ===========================")
+        # if not quiet:
+        #     print(" > Text split to sentences.")
+        #     print('\n'.join(texts))
+        #     print(" > ===========================")
         return texts
 
     def tts_to_file(self, text, speaker_id, sdp_ratio=0.2, noise_scale=0.6, noise_scale_w=0.8, speed=1.0, pbar=None, format=None, position=None, quiet=False,):
