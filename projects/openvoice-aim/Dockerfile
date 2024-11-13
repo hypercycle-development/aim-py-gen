@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM nvidia/cuda:12.2.2-cudnn8-devel-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=1
 LABEL GPUS=1 GPU_MEMORY=8GB
@@ -28,11 +28,11 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Upgrade pip
-RUN pip install --upgrade pip
+RUN pip3 install --upgrade pip
 
 # Install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r ./requirements.txt
+RUN pip3 install --no-cache-dir -r ./requirements.txt
 
 # Install unidic for MeCab
 # RUN pip install unidic-lite
@@ -47,4 +47,4 @@ COPY ./app .
 EXPOSE 4000/tcp
 
 # Run the application
-CMD python3 main.py
+CMD ["python3", "main.py"]

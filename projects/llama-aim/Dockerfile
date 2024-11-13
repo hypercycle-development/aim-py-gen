@@ -1,4 +1,4 @@
-FROM python:3.8.17-slim-bullseye
+FROM nvidia/cuda:12.2.2-cudnn8-devel-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=1
 LABEL GPUS=1 GPU_MEMORY=8GB
@@ -23,11 +23,11 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r ./requirements.txt
+RUN pip3 install --no-cache-dir -r ./requirements.txt
 
 COPY ./app .
 # COPY shims/ shims/
 
 EXPOSE 4000/tcp
 
-CMD python3 main.py
+CMD ["python3", "main.py"]
