@@ -55,7 +55,7 @@ class LlamaAim(SimpleQueue):
         question = body["messages"]
         
         costs = [
-            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
+            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0.1}
         ]
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})

@@ -127,6 +127,6 @@ class ChatModel:
         # Append the new response
         conversation_history[-1]['assistant'] = assistant_response
 
-        cost = 0.05 # Cost per message
+        cost = 0.2 # Cost per message
 
         return conversation_history, cost # Todo: Calculate cost based on model usage
