@@ -8,7 +8,7 @@ import shims
 from shims.transformers import ChatModel
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
-PORT = int(os.environ.get("PORT", "4000"))
+PORT = int(os.environ.get("PORT", "9002"))
 
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Answer concisely."},
@@ -19,7 +19,7 @@ class LlamaAim(SimpleQueue):
     manifest = {}
 
     def __init__(self):
-        self.model = ChatModel("huggyllama/llama-7b")
+        self.model = ChatModel("Qwen/Qwen-7B-Chat")
         self.manifest = json.loads('{"name": "ChatModel", "short_name": "llm", "version": "0.1", "documentation_url": "https://huggingface.co/huggyllama/llama-7b", "license": "Open", "terms_of_service": "https://example.com/tos"}')
 
     @aim_uri(
@@ -53,19 +53,35 @@ class LlamaAim(SimpleQueue):
     async def Chat(self, request):
         body = await request.json()
         question = body["messages"]
-        
+        # costs = [
+        #     {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0.1}
+        # ]
         costs = [
-            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0.1}
+          {
+            "currency": "HyPC",
+            "min": 0,
+            "max": 1100000,
+            "estimated_cost": 200000
+          },
+          {
+            "currency": "ProcessingUnits",
+            "min": 1,
+            "max": 10,
+            "estimated_cost": 2
+          }
         ]
+      
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
         costs[0]["used"] = 0
-        response, cost = self.model.chat(question)
+        response, history, cost = self.model.chat(question)
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost
 
+        history = json.dumps(list(history[0]))
+        print(response, history)
         return JSONResponseCORS(
-            {"result": response}, costs=costs
+             {"response": response, "history": history}, None , costs
         )
     
 

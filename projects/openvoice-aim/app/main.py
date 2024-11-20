@@ -5,12 +5,12 @@ import os
 import shims
 import model
 
-import nltk
+# import nltk
 
 # Download the resource if not already available
-nltk.download('averaged_perceptron_tagger_eng', download_dir='/usr/local/share/nltk_data')
-nltk.download('averaged_perceptron_tagger', download_dir='/usr/local/share/nltk_data')
-nltk.download('cmudict', download_dir='/usr/local/share/nltk_data')
+nltk.download('averaged_perceptron_tagger_eng')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('cmudict')
 
 
 try:

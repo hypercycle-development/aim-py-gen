@@ -3,6 +3,8 @@ FROM python:3.8.17-slim-bullseye
 ENV DEBIAN_FRONTEND=1
 LABEL GPUS=1 GPU_MEMORY=8GB
 LABEL description="Llama question and answer."
+LABEL ENV_VARS="PORT=4000;USE_TESTNET=;"
+
 
 WORKDIR /opt
 

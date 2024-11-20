@@ -31,8 +31,22 @@ class WhisperAim(SimpleQueue):
         body = await request.json()
         voice = body["voice"]
         voice = shims.audio.base64_to_wav(voice)
+        # costs = [
+        #     {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
+        # ]
         costs = [
-            {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0}
+          {
+            "currency": "HyPC",
+            "min": 0,
+            "max": 1100000,
+            "estimated_cost": 200000
+          },
+          {
+            "currency": "ProcessingUnits",
+            "min": 1,
+            "max": 10,
+            "estimated_cost": 2
+          }
         ]
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
