@@ -1,4 +1,4 @@
-doc_url: https://huggingface.co/huggyllama/llama-7b
+doc_url: https://huggingface.co/Qwen/Qwen-7B-Chat
 endpoints:
 - documentation: Enter a question and get an answer.
   input_method: POST
@@ -21,9 +21,9 @@ endpoints:
 model_module: shims.transformers
 model_name: transformers
 model_object: AutoModel
-model_object_args: ("huggyllama/llama-7b")
-project_description: Llama question and answer.
-project_name: llama-aim
-project_name_camelcase: LlamaAim
+model_object_args: ("Qwen/Qwen-7B-Chat")
+project_description: Qwen chat.
+project_name: qwen-aim
+project_name_camelcase: QwenAim
 project_port: '4000'
 short_model_name: llm

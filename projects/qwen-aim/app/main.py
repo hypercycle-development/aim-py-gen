@@ -10,12 +10,14 @@ from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
 PORT = int(os.environ.get("PORT", "9002"))
 
-messages = [
-    {"role": "system", "content": "You are a helpful assistant. Answer concisely."},
-    {"role": "user", "content": "How many people live in Buenos Aires?"},
-]
+messages = {
+    "messages": {
+        "last": "Hi",
+        "history": ["Hello", "How are you?"],
+    }
+}
 
-class LlamaAim(SimpleQueue):
+class QwenAim(SimpleQueue):
     manifest = {}
 
     def __init__(self):
@@ -34,18 +36,11 @@ class LlamaAim(SimpleQueue):
                     "body": {
                         "messages": messages,
                     },
-                    "output": {
-                        "result": [
-                            {
-                                "user": "How many people live in Buenos Aires?",
-                                "assistant": "Buenos Aires has a population of over 3,008,217."
-                            },
-                            {
-                                "user": "What is the most popular sport in that country?",
-                                "assistant": "Football (soccer) is their favorite game! The Argentine national team was world champion three times and also won two Olympic gold metals for football at Rio de Janeiro '64 and Tokyo `65. In addition to soccer they have other great sports as hockey or golf... But we can say it with certainty; Argentina loves playing games on grass fields!!! :-)\n\\end{code}"
-                            }
-                        ]
-                    },
+                    "output":
+                        {
+                            "response": "Hello! How can I help you today? Is there something on your mind that you would like to talk about or ask me? I am here to listen and assist with any questions you may have.",
+                            "history": "[\"hi\", \"Hello! How can I help you today? Is there something on your mind that you would like to talk about or ask me? I am here to listen and assist with any questions you may have.\"]"
+                        }
                 }
             ],
         },
@@ -86,7 +81,7 @@ class LlamaAim(SimpleQueue):
     
 
 def main():
-    app = LlamaAim()
+    app = QwenAim()
     app.run(uvicorn_kwargs={"port": PORT, "host": "0.0.0.0"})
 
 if __name__ == "__main__":
