@@ -74,12 +74,12 @@ class LlamaAim(SimpleQueue):
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
         costs[0]["used"] = 0
+        print(question, "QUESTION\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\")
         response, history, cost = self.model.chat(question)
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost
 
-        history = json.dumps(list(history[0]))
-        print(response, history)
+        history = json.dumps(list(history))
         return JSONResponseCORS(
              {"response": response, "history": history}, None , costs
         )

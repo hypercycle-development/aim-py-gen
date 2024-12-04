@@ -29,9 +29,19 @@ class ChatModel:
     def chat(self, messages):
         # Assign cost for the node to charge
         cost = 100000 # Cost per message
-
+        print(messages, "messages in chat function")
         if(len(messages["history"]) == 1): 
             response, history = self.model.chat(self.tokenizer, messages["last"], history=None)
         else:
-            response, history = self.model.chat(self.tokenizer, messages["last"], history=set(messages["history"]))
-        return response,history, cost # Todo: Calculate cost based on model usage
+            history_pairs = []
+            for i in range(0, len(messages["history"]), 2):
+                if i+1 < len(messages["history"]):
+                    history_pairs.append((messages["history"][i], messages["history"][i+1]))
+
+                # for turn_query, turn_response in reversed(history_pairs):
+            response, history = self.model.chat(self.tokenizer, messages["last"], history_pairs)
+        print(history, "///////////////////////////////////")
+        history.extend(messages["last"][0])
+        print(history, "///////////////////////////////////")
+        # history.append(response)
+        return response, history, cost # Todo: Calculate cost based on model usage9
