@@ -1,0 +1,29 @@
+doc_url: https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+endpoints:
+- documentation: Enter a question and get an answer.
+  input_method: POST
+  is_public: y
+  method: generate
+  name: Generate
+  output:
+    label: ''
+    name: result
+    shim: text
+    test: ''
+    test_shim: text
+  request_parameters:
+  - label: ''
+    name: question
+    shim: text
+    test: How many r letters are on the word rampage?
+    test_shim: text
+  uri: /generate
+model_module: shims.transformers
+model_name: transformers
+model_object: AutoModel
+model_object_args: ("deepseek-ai/DeepSeek-R1-Distill-Qwen-7B")
+project_description: Deepseek answers a question
+project_name: deepseek-aim
+project_name_camelcase: DeepseekAim
+project_port: '4000'
+short_model_name: deepseek

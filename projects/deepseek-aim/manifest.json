@@ -1,0 +1,8 @@
+{
+    "name": "AutoModel",
+    "short_name": "deepseek",
+    "version": "0.1",
+    "documentation_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "license": "Open",
+    "terms_of_service": "https://example.com/tos"
+}
