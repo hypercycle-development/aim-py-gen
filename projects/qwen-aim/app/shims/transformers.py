@@ -40,8 +40,4 @@ class ChatModel:
 
                 # for turn_query, turn_response in reversed(history_pairs):
             response, history = self.model.chat(self.tokenizer, messages["last"], history_pairs)
-        print(history, "///////////////////////////////////")
-        history.extend(messages["last"][0])
-        print(history, "///////////////////////////////////")
-        # history.append(response)
         return response, history, cost # Todo: Calculate cost based on model usage9

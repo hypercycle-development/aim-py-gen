@@ -1,0 +1,9 @@
+transformers
+scipy
+torch
+torchaudio
+accelerate
+sentencepiece
+transformers_stream_generator 
+einops
+-e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim

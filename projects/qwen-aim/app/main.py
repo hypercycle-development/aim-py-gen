@@ -52,7 +52,6 @@ class LlamaAim(SimpleQueue):
     )
     async def Chat(self, request):
         body = await request.json()
-        question = body["messages"]
         # costs = [
         #     {"currency": "ProcessingUnits", "min": 0, "max": 0, "estimated_cost": 0.1}
         # ]
@@ -73,6 +72,7 @@ class LlamaAim(SimpleQueue):
       
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
+        question = body["messages"]
         costs[0]["used"] = 0
         print(question, "QUESTION\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\")
         response, history, cost = self.model.chat(question)
