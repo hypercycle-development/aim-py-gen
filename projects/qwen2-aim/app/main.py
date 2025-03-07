@@ -24,11 +24,7 @@ class LlamaAim(SimpleQueue):
     def __init__(self):
         self.manifest = json.loads('{"name": "ChatModel QWEN 2.5", "short_name": "llm", "version": "0.1", "documentation_url": "https://huggingface.co/Qwen/QwQ-32B", "license": "Open", "terms_of_service": "https://example.com/tos"}')
 
-
-        # Force garbage collection before loading model
-        # gc.collect()
-        # torch.cuda.empty_cache()
-        # Configure 8-bit quantization using BitsAndBytesConfig
+        # Configure 4-bit quantization using BitsAndBytesConfig
         quantization_config = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_compute_dtype=torch.float16,  # Use float16 for compute
@@ -37,12 +33,7 @@ class LlamaAim(SimpleQueue):
         )
          # Set memory usage limits
         torch.cuda.set_per_process_memory_fraction(0.91)  # Use at most 90% of available memory
-        # self.model = AutoModelForCausalLM.from_pretrained(
-        #     model_name,
-        #     torch_dtype=torch.float16,  # Use half precision to save memory
-        #     load_in_8bit=True, 
-        #     device_map="cuda"
-        # )
+
                 # Load the model with quantization config
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
@@ -113,7 +104,7 @@ class LlamaAim(SimpleQueue):
         print(f"Memory before processing - Allocated: {torch.cuda.memory_allocated() / 1e9:.2f}GB, Reserved: {torch.cuda.memory_reserved() / 1e9:.2f}GB")
 
         text = self.tokenizer.apply_chat_template(
-            messages,
+            question,
             tokenize=False,
             add_generation_prompt=True
             )   
@@ -142,7 +133,7 @@ class LlamaAim(SimpleQueue):
                             {"assistant": response}])
         
         return JSONResponseCORS(
-             {"response": response, "history": history}, None , costs
+             {"response": response}, None , costs
         )
     
 
