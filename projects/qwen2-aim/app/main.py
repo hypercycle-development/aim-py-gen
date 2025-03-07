@@ -81,7 +81,7 @@ class LlamaAim(SimpleQueue):
         costs = [
           {
             "currency": "HyPC",
-            "min": 0,
+            "min": 100000,
             "max": 1100000,
             "estimated_cost": 200000
           },
@@ -125,7 +125,7 @@ class LlamaAim(SimpleQueue):
         print(question, "QUESTION\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\")
         # response, history, cost = self.model.chat(question)
         costs[0]["estimated_cost"] = costs[0]["estimated_cost"]
-        costs[0]["used"] = 0.01
+        costs[0]["used"] = 1000000
 
          # Format history for response
         user_messages = [msg["content"] for msg in messages if msg["role"] == "user"]
