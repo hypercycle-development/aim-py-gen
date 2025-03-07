@@ -29,7 +29,7 @@ class LlamaAim(SimpleQueue):
             load_in_4bit=True,
             bnb_4bit_compute_dtype=torch.float16,  # Use float16 for compute
             bnb_4bit_quant_type="nf4",             # Use nf4 quantization (normal float 4-bit)
-            bnb_4bit_use_double_quant=True,    
+            bnb_4bit_use_double_quant=True, 
         )
          # Set memory usage limits
         torch.cuda.set_per_process_memory_fraction(0.91)  # Use at most 90% of available memory

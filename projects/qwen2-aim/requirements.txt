@@ -4,6 +4,7 @@ torch
 torchaudio
 accelerate
 sentencepiece
-transformers_stream_generator 
+transformers_stream_generator
+bitsandbytes
 einops
 -e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim

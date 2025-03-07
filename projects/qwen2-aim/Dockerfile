@@ -30,6 +30,6 @@ RUN pip install --no-cache-dir -r ./requirements.txt
 COPY ./app .
 # COPY shims/ shims/
 
-EXPOSE 4000/tcp
+EXPOSE 9002/tcp
 
-CMD python3 main.py
+CMD ["python3", "main.py"]
