@@ -11,7 +11,7 @@ import shims
 from shims.transformers import ChatModel,AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 
-PORT = int(os.environ.get("PORT", "9002"))
+PORT = int(os.environ.get("PORT", "4000"))
 model_name = "Qwen/QwQ-32B"
 messages = [
     {"role": "system", "content": "You are a helpful assistant. Answer concisely."},
