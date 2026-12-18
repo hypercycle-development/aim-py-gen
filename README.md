@@ -47,16 +47,20 @@ first request.
 - Hugging Face `transformers` and `diffusers` models through the wrapper
   classes in `shims/`, including GPTQ-quantised ones.
 - Local builds, builds pushed to Docker Hub, and a GitHub Actions workflow.
+- **Only the dependencies the project needs.** The generated
+  `requirements.txt` is your model's package, `starlette`, and whatever the
+  shims you use import. A CPU-only model gets no `torch`, and its image
+  declares no GPU requirement — a node reads the absent label as needing none.
+  The OLS regression example comes to 2.25 GB and builds in about a minute; it
+  was 11.9 GB and twenty minutes when every project got the same ML stack.
+  `extra_requirements`, `gpus` and `gpu_memory` in `config.yml` override.
 
 **Not supported, or not done for you:**
 
-- **Dependencies are the same for every project.** Every generated
-  `requirements.txt` includes `torch`, `torchaudio`, `transformers`,
-  `accelerate` and `protobuf` whether the model needs them or not, and every
-  Dockerfile declares `GPUS=1 GPU_MEMORY=8GB`. On arm64 that pulls the CUDA
-  wheels too. Expect a multi-gigabyte image even for a small model — the OLS
-  regression example comes to about 12 GB. Trim the generated file by hand if
-  that matters to you.
+- **Working out dependencies your model needs but your shims do not.** The
+  generated `requirements.txt` holds your model's package, what the web wrapper
+  needs, and what the shims you use import — nothing else. If your model needs
+  something beyond that, list it under `extra_requirements` in `config.yml`.
 - **Streaming responses.** Each endpoint reads the whole request body and
   returns one JSON response.
 - **Authentication and payment.** The generated endpoints report costs and

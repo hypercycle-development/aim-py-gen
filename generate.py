@@ -5,6 +5,7 @@ import sys
 from collections.abc import Mapping, Sequence
 from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator
 from lib.utils import snake_to_camel
+from lib.requirements import requirements_for
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 env = Environment(
@@ -76,8 +77,8 @@ def findshims(obj):
                 findshims(value)
 
 findshims(args)
+packages = {}
 if len(shims) > 0:
-    packages = {}
     shimdir = 'projects/' + args['project_name'] + '/app/shims'
     os.makedirs(shimdir, exist_ok=True)
     for shim in shims:
@@ -88,6 +89,23 @@ if len(shims) > 0:
     for package in packages:
         file.write('import shims.' + package + "\n")
     file.close()
+
+# Only what this project needs, rather than the same ML stack for everything.
+args['requirements'], unknown_shims = requirements_for(
+    args.get('model_name'), packages.keys(), args.get('extra_requirements'))
+for module in unknown_shims:
+    print(f"Warning: no requirements known for shims/{module}.py. "
+          f"Add it to lib/requirements.py, or list what it needs under "
+          f"extra_requirements in config.yml.")
+
+# Only declare a GPU requirement if the project installs torch. A node reads a
+# missing GPUS label as "0", so a CPU-only AIM saying nothing is correct - and
+# claiming GPUS=1 GPU_MEMORY=8GB, as every project used to, asks a node for
+# hardware the model will never touch. `gpus` and `gpu_memory` in config.yml
+# override, for a model that needs one without going through a torch shim.
+args['needs_gpu'] = 'gpus' in args or 'torch' in args['requirements']
+args.setdefault('gpus', 1)
+args.setdefault('gpu_memory', '8GB')
 
 generate(args['project_name'], 'main.py.tmpl', 'app/main.py', {**args, **manifest})
 generate(args['project_name'], 'Dockerfile.tmpl', 'Dockerfile', {**args, **manifest})

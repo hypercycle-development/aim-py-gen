@@ -1,7 +1,9 @@
 FROM python:3.11-slim-trixie
 
 ENV DEBIAN_FRONTEND=noninteractive
-LABEL GPUS=1 GPU_MEMORY=8GB
+{% if needs_gpu -%}
+LABEL GPUS={{gpus}} GPU_MEMORY={{gpu_memory}}
+{% endif -%}
 LABEL description="{{project_description}}"
 
 WORKDIR /opt
