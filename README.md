@@ -173,7 +173,7 @@ and starts, then dies on the first request.
 
 | | |
 |---|---|
-| [`docs/configuration.md`](docs/configuration.md) | Every `config.yml` key, including the three `init.py` does not ask about |
+| [`docs/configuration.md`](docs/configuration.md) | Every `config.yml` key, including the six `init.py` does not ask about |
 | [`docs/shims.md`](docs/shims.md) | The model contract, the parameter-shim catalogue, and how to write your own |
 | [`docs/examples.md`](docs/examples.md) | Eight models taken end to end |
 
