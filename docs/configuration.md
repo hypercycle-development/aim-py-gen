@@ -80,6 +80,9 @@ Add these by hand when you need them.
 
 | key | what it is |
 |---|---|
+| `license` | The licence **your AIM** is offered under, published in its manifest. Defaults to `unspecified`, which claims nothing. An SPDX identifier such as `MIT` or `Apache-2.0` is the useful thing to put here. |
+| `terms_of_service` | A URL for your terms, published in the manifest. Defaults to empty. |
+| `version` | The AIM's version, published in the manifest. Defaults to `0.1`. |
 | `extra_requirements` | A list of extra pip packages. Use it when your model needs something the shims do not import — the generator works out the rest and cannot know about this. |
 | `gpus` | Sets the image's `GPUS` label. Only needed if your model wants a GPU without going through a torch-based shim; otherwise the label is omitted and a node reads that as needing none. |
 | `gpu_memory` | Sets `GPU_MEMORY`, e.g. `8GB`. Only read when `gpus` is set or torch is installed. |

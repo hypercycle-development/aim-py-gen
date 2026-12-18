@@ -112,13 +112,18 @@ def check_config(args):
 
 check_config(args)
 
+# An AIM's manifest states the AIM's own licence and terms, which belong to
+# whoever wrapped the model - not to this generator. These were hardcoded to
+# "Open", which is not a licence identifier, and to an example.com URL, and
+# every generated AIM advertised both. Set `license`, `terms_of_service` and
+# `version` in config.yml; the defaults claim nothing.
 manifest = {
     "name": args['model_object'],
     "short_name": args['short_model_name'],
-    "version": "0.1",
+    "version": str(args.get('version', '0.1')),
     "documentation_url": args['doc_url'],
-    "license": "Open",
-    "terms_of_service": "https://example.com/tos",
+    "license": args.get('license', 'unspecified'),
+    "terms_of_service": args.get('terms_of_service', ''),
 }
 
 manifest_folder = 'projects/' + args['project_name']
@@ -192,6 +197,12 @@ for module in unknown_shims:
 # claiming GPUS=1 GPU_MEMORY=8GB, as every project used to, asks a node for
 # hardware the model will never touch. `gpus` and `gpu_memory` in config.yml
 # override, for a model that needs one without going through a torch shim.
+# The generated test imported the whole shim package unconditionally, and
+# shims/__init__.py imports shims.audio, which imports torch and torchaudio.
+# So running the test for a model that touches no shim still needed the ML
+# stack on the machine running it.
+args['uses_shims'] = bool(shims)
+
 args['needs_gpu'] = 'gpus' in args or 'torch' in args['requirements']
 args.setdefault('gpus', 1)
 args.setdefault('gpu_memory', '8GB')

@@ -221,6 +221,45 @@ class GeneratedCode(unittest.TestCase):
             shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
 
 
+class GeneratedTests(unittest.TestCase):
+    """The test script the generator writes beside the application."""
+
+    def read(self, repo, project="probe-aim"):
+        with open(os.path.join(repo, "projects", project, "test.py")) as handle:
+            return handle.read()
+
+    def test_a_project_with_no_shims_does_not_import_shims(self):
+        """Importing the package pulls torch and torchaudio onto the host."""
+        config = minimal(module="statsmodels.api", object="OLS")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            source = self.read(repo)
+            self.assertNotIn("import shims", source)
+            ast.parse(source)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_project_with_shims_does_import_them(self):
+        repo, result = generate("probe-aim", minimal())
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("import shims", self.read(repo))
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_get_endpoint_is_tested_with_a_get(self):
+        config = minimal().replace("input_method: POST", "input_method: GET")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            source = self.read(repo)
+            self.assertIn("requests.get(", source)
+            self.assertNotIn("requests.post(", source)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+
 class Requirements(unittest.TestCase):
 
     def read(self, repo, project="probe-aim"):
@@ -276,6 +315,39 @@ class Requirements(unittest.TestCase):
                          "SHIM_REQUIREMENTS names shims that no longer exist")
 
 
+class Manifest(unittest.TestCase):
+
+    def read(self, repo, project="probe-aim"):
+        import json
+        with open(os.path.join(repo, "projects", project, "manifest.json")) as handle:
+            return json.load(handle)
+
+    def test_the_licence_is_not_claimed_on_the_authors_behalf(self):
+        repo, result = generate("probe-aim", minimal())
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            manifest = self.read(repo)
+            self.assertEqual(manifest["license"], "unspecified")
+            self.assertEqual(manifest["terms_of_service"], "")
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_the_licence_and_terms_come_from_the_config(self):
+        config = (minimal()
+                  + "license: Apache-2.0\n"
+                  + "terms_of_service: https://example.org/terms\n"
+                  + "version: '2.1'\n")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            manifest = self.read(repo)
+            self.assertEqual(manifest["license"], "Apache-2.0")
+            self.assertEqual(manifest["terms_of_service"], "https://example.org/terms")
+            self.assertEqual(manifest["version"], "2.1")
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+
 class ProjectShims(unittest.TestCase):
 
     def test_a_projects_own_shim_is_not_overwritten(self):
@@ -328,28 +400,48 @@ class Validators(unittest.TestCase):
         self.assertTrue(is_valid_project_name("whisper-aim"))
         self.assertFalse(is_valid_project_name("whisper"))
 
-    def test_every_offered_parameter_shim_exists_and_takes_one_argument(self):
-        """The generated code calls a parameter shim with exactly one argument."""
+    def arity(self, shim):
+        _, module, function = shim.split(".")
+        path = os.path.join(REPO, "shims", module + ".py")
+        self.assertTrue(os.path.exists(path), f"{path} does not exist")
+        with open(path) as handle:
+            tree = ast.parse(handle.read())
+        found = {
+            node.name: len(node.args.args) for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+        }
+        self.assertIn(function, found, f"{shim} is offered but not defined")
+        return found[function]
+
+    def test_every_offered_parameter_shim_takes_one_argument(self):
+        """Request shims, response shims and input test shims get one argument."""
         from lib.validation import parameters
 
         for shim in parameters:
-            if not shim.startswith("shims."):
-                continue
-            _, module, function = shim.split(".")
-            path = os.path.join(REPO, "shims", module + ".py")
+            if shim.startswith("shims."):
+                with self.subTest(shim=shim):
+                    self.assertEqual(
+                        self.arity(shim), 1,
+                        f"{shim} takes {self.arity(shim)} arguments, but the "
+                        f"generated code calls it with one")
+
+    def test_every_offered_output_test_shim_takes_one_or_two(self):
+        """An output test shim is called with (expected, response)."""
+        from lib.validation import output_test_parameters, parameters
+
+        for shim in output_test_parameters:
+            if shim.startswith("shims."):
+                with self.subTest(shim=shim):
+                    self.assertIn(self.arity(shim), (1, 2))
+
+        extra = set(output_test_parameters) - set(parameters)
+        self.assertTrue(extra, "the two lists are identical; is the split still needed?")
+        for shim in extra:
             with self.subTest(shim=shim):
-                self.assertTrue(os.path.exists(path), f"{path} does not exist")
-                with open(path) as handle:
-                    tree = ast.parse(handle.read())
-                found = {
-                    node.name: len(node.args.args) for node in tree.body
-                    if isinstance(node, ast.FunctionDef)
-                }
-                self.assertIn(function, found, f"{shim} is offered but not defined")
                 self.assertEqual(
-                    found[function], 1,
-                    f"{shim} takes {found[function]} arguments, but the generated "
-                    f"code calls a parameter shim with one")
+                    self.arity(shim), 2,
+                    f"{shim} is offered only for output test shims, which implies "
+                    f"it takes two arguments; if it takes one it belongs in both lists")
 
 
 if __name__ == "__main__":

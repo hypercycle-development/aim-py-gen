@@ -1,6 +1,6 @@
 import os
 import sys
-from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator, parameter_shim_validator, identifier_validator
+from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator, parameter_shim_validator, identifier_validator, output_test_shim_validator
 from lib.utils import snake_to_camel
 from jinja2 import Environment, PackageLoader, select_autoescape
 import yaml
@@ -82,7 +82,9 @@ class Configure:
         self.prompt(param, 'shim', '%s parameter shim: ' % inout, '', parameter_shim_validator)
         self.prompt(param, 'label', '%s parameter label: ' % inout, '')
         self.prompt(param, 'test', '%s parameter test: ' % inout, '')
-        self.prompt(param, 'test_shim', '%s parameter test shim: ' % inout, '', parameter_shim_validator)
+        # An output test shim is called with two arguments, so it has its own list.
+        test_validator = output_test_shim_validator if inout == 'Output' else parameter_shim_validator
+        self.prompt(param, 'test_shim', '%s parameter test shim: ' % inout, '', test_validator)
 
 try:
     configure = Configure()

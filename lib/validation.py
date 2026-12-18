@@ -74,14 +74,20 @@ http_method_validator = Validator.from_callable(
     move_cursor_to_end = True,
 )
 
-# A parameter shim is called with exactly one argument, so anything taking more
-# cannot be offered here. shims.file.base64_to_file(filename, data) was on this
-# list and raised TypeError on the first request; use shims.image.base64_to_jpg
-# or shims.audio.base64_to_wav, which make their own temporary file.
+# Shims are called with one argument everywhere except an endpoint's OUTPUT
+# test shim, which the test template calls with two - the expected value and
+# the response - so a comparison can write the response somewhere.
+#
+# shims.file.base64_to_file(filename, data) only fits that two-argument call.
+# It used to be offered everywhere, and as a request or output shim it raised
+# TypeError on the first request. Use shims.image.base64_to_jpg or
+# shims.audio.base64_to_wav there, which make their own temporary file.
 parameters = ['text', 'shims.file.file_to_base64', 'shims.audio.torch_to_wav', 'shims.audio.wav_to_base64',
               'shims.image.base64_to_jpg',
               'shims.audio.base64_to_wav', 'shims.text.ocr_to_text',
               'shims.text.text_and_cost', 'shims.file.file_to_text', 'map.text']
+
+output_test_parameters = parameters + ['shims.file.base64_to_file']
 
 def is_parameter_shim(text):
     return text.lower() in parameters
@@ -89,5 +95,14 @@ def is_parameter_shim(text):
 parameter_shim_validator = Validator.from_callable(
     is_parameter_shim,
     error_message = ', '.join(parameters),
+    move_cursor_to_end = True,
+)
+
+def is_output_test_shim(text):
+    return text.lower() in output_test_parameters
+
+output_test_shim_validator = Validator.from_callable(
+    is_output_test_shim,
+    error_message = ', '.join(output_test_parameters),
     move_cursor_to_end = True,
 )

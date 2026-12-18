@@ -1,13 +1,10 @@
-import base64
 import json
-import subprocess
-import base64
 import requests
-import shims
-
+{% if uses_shims %}import shims
+{% endif %}
 {% for endpoint in endpoints %}
 def {{endpoint.name}}_test():
-    resp = requests.post(
+    resp = requests.{{endpoint.input_method.lower()}}(
         "http://localhost:{{project_port}}{{endpoint.uri}}",
         headers={"Content-Type": "application/json"},
         data=json.dumps({
