@@ -43,6 +43,75 @@ else:
     print("Projects directory does not exist")
     exit()
 
+def check_config(args):
+    """Say what is wrong with a config, rather than failing inside a template.
+
+    Some older configs predate the current endpoint shape - `output: body`
+    instead of a mapping with a shim, for instance - and rendering one used to
+    die with jinja2's "'str object' has no attribute 'shim'", which says
+    nothing about which project or which key.
+    """
+    problems = []
+
+    for key in ('project_name', 'project_name_camelcase', 'project_port',
+                'model_module', 'model_object', 'model_object_args'):
+        if not args.get(key):
+            problems.append(f"missing `{key}`")
+
+    endpoints = args.get('endpoints')
+    if not endpoints:
+        print("Warning: this config has no `endpoints`, so the generated AIM "
+              "will serve nothing but its manifest.")
+        endpoints = []
+    elif not isinstance(endpoints, list):
+        problems.append("`endpoints` must be a list")
+        endpoints = []
+
+    for position, endpoint in enumerate(endpoints):
+        where = f"endpoint {position + 1}"
+        if not isinstance(endpoint, Mapping):
+            problems.append(f"{where} is not a mapping")
+            continue
+        where = f"endpoint `{endpoint.get('name', position + 1)}`"
+
+        for key in ('name', 'uri', 'input_method', 'method'):
+            if not endpoint.get(key):
+                problems.append(f"{where}: missing `{key}`")
+
+        name = str(endpoint.get('name', ''))
+        if name and not name.isidentifier():
+            problems.append(f"{where}: `name` must be a valid Python name — "
+                            f"it becomes a method, and `{name}` would not parse")
+
+        output = endpoint.get('output')
+        if not isinstance(output, Mapping):
+            problems.append(f"{where}: `output` must be a mapping with `name` "
+                            f"and `shim`, not {type(output).__name__}")
+        elif not output.get('shim'):
+            problems.append(f"{where}: `output` has no `shim`")
+
+        request_parameters = endpoint.get('request_parameters', [])
+        if not isinstance(request_parameters, list):
+            problems.append(f"{where}: `request_parameters` must be a list")
+            continue
+        for parameter in request_parameters:
+            if not isinstance(parameter, Mapping):
+                problems.append(f"{where}: a request parameter is not a mapping")
+            elif not parameter.get('name') or not parameter.get('shim'):
+                problems.append(f"{where}: a request parameter needs `name` and `shim`")
+
+    if problems:
+        print(f"Cannot generate {args.get('project_name', 'this project')} from "
+              f"its config.yml:")
+        for problem in problems:
+            print(f"  - {problem}")
+        print("Run `python3 init.py <project>` to rebuild the config, or see "
+              "docs/configuration.md.")
+        sys.exit(1)
+
+
+check_config(args)
+
 manifest = {
     "name": args['model_object'],
     "short_name": args['short_model_name'],

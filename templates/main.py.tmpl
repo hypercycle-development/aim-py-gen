@@ -15,7 +15,7 @@ class {{project_name_camelcase}}(SimpleQueue):
 
     def __init__(self):
         self.model = {{model_object}}{{model_object_args}}
-        self.manifest = json.loads('{{manifest_string}}')
+        self.manifest = json.loads({{manifest_string | tojson}})
 
     {% for endpoint in endpoints %}
     @aim_uri(
@@ -23,7 +23,7 @@ class {{project_name_camelcase}}(SimpleQueue):
         methods=["{{endpoint.input_method}}"],
         endpoint_manifest={
             "input_headers": {},
-            "documentation": "{{endpoint.documentation}}"
+            "documentation": {{endpoint.documentation | tojson}}
         },
     )
     async def {{endpoint.name}}(self, request):

@@ -74,8 +74,12 @@ http_method_validator = Validator.from_callable(
     move_cursor_to_end = True,
 )
 
+# A parameter shim is called with exactly one argument, so anything taking more
+# cannot be offered here. shims.file.base64_to_file(filename, data) was on this
+# list and raised TypeError on the first request; use shims.image.base64_to_jpg
+# or shims.audio.base64_to_wav, which make their own temporary file.
 parameters = ['text', 'shims.file.file_to_base64', 'shims.audio.torch_to_wav', 'shims.audio.wav_to_base64',
-              'shims.file.base64_to_file', 'shims.image.base64_to_jpg',
+              'shims.image.base64_to_jpg',
               'shims.audio.base64_to_wav', 'shims.text.ocr_to_text',
               'shims.text.text_and_cost', 'shims.file.file_to_text', 'map.text']
 
