@@ -30,11 +30,12 @@ arguments at start-up, with a method that takes the request's parameters and
 returns a result. If yours does, no code is needed. If it does not, write a
 small shim class, as `shims/OLS.py` does for statsmodels.
 
-🔑 **A model method must return two things — `(result, cost)`.** The cost is
-reported back to the caller as the ProcessingUnits used. If your model returns
-a bare value, `shims.text.text_and_cost` puts it into that shape. Every shim in
-`shims/` follows this, and a method that returns only a result will fail on its
-first request.
+🔑 **A model method should return two things — `(result, cost)`.** The cost is
+reported back to the caller as the ProcessingUnits used, and every shim in
+`shims/` follows this. If your method returns a bare value instead, the AIM
+still works but **reports a cost of zero for every call** — which is rarely
+what you want on a network that bills in ProcessingUnits.
+`shims.text.text_and_cost` puts a bare value into the right shape.
 
 **Supported:**
 
