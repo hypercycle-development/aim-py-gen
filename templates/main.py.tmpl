@@ -27,7 +27,9 @@ class {{project_name_camelcase}}(SimpleQueue):
         },
     )
     async def {{endpoint.name}}(self, request):
+        {% if endpoint.request_parameters -%}
         body = await request.json()
+        {%- endif %}
         {% for param in endpoint.request_parameters %}
         {{param.name}} = body["{{param.name}}"]
         {% if param.shim.startswith("shims") -%}

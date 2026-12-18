@@ -2,15 +2,98 @@
 title: AI Models
 ---
 
-AI models are trained models wrapped in a Python API. All models have a different API.
+# aim-py-gen
 
-The `input.py` script creates a YAML file from user inputs. It uses any previous version of the YAML file as a cache. It uses validators to ensure that the input values are of the right form.
+Turns a trained AI model into a HyperCycle AIM — a Docker container that serves
+the model behind a small HTTP API, ready for a HyperCycle node to install and
+call.
 
-Some Python dependencies need to be installed to run the scripts.
+You answer some questions about the model; it writes the web wrapper, the
+Dockerfile, the dependency list and a test script. Four commands take you from
+nothing to a running container:
+
+```bash
+python3 init.py myapp-aim       # ask about the model, write config.yml
+python3 generate.py myapp-aim   # write the application from that config
+python3 build.py myapp-aim      # build the Docker image
+docker run -d --name myapp -p 4000:4000 myapp-aim
+```
+
+Every trained model has a different Python API, and that is the problem this
+solves. The generator assumes one shape — an object you construct once and a
+method you call per request — and *shims* adapt models that do not fit it.
+
+## What it supports, and what it does not
+
+**It assumes your model looks like this**: a class you instantiate with fixed
+arguments at start-up, with a method that takes the request's parameters and
+returns a result. If yours does, no code is needed. If it does not, write a
+small shim class, as `shims/OLS.py` does for statsmodels.
+
+🔑 **A model method must return two things — `(result, cost)`.** The cost is
+reported back to the caller as the ProcessingUnits used. If your model returns
+a bare value, `shims.text.text_and_cost` puts it into that shape. Every shim in
+`shims/` follows this, and a method that returns only a result will fail on its
+first request.
+
+**Supported:**
+
+- Text in, text out. Binary in or out, URL-safe base64 encoded — images, WAV
+  audio — via the file shims.
+- Several endpoints per AIM, each with its own parameters and documentation.
+  **Parameters arrive in a JSON request body, so an endpoint that takes any
+  input must be `POST`.** `GET` works for an endpoint that takes none; query
+  strings are not read.
+- Hugging Face `transformers` and `diffusers` models through the wrapper
+  classes in `shims/`, including GPTQ-quantised ones.
+- Local builds, builds pushed to Docker Hub, and a GitHub Actions workflow.
+
+**Not supported, or not done for you:**
+
+- **Dependencies are the same for every project.** Every generated
+  `requirements.txt` includes `torch`, `torchaudio`, `transformers`,
+  `accelerate` and `protobuf` whether the model needs them or not, and every
+  Dockerfile declares `GPUS=1 GPU_MEMORY=8GB`. On arm64 that pulls the CUDA
+  wheels too. Expect a multi-gigabyte image even for a small model — the OLS
+  regression example comes to about 12 GB. Trim the generated file by hand if
+  that matters to you.
+- **Streaming responses.** Each endpoint reads the whole request body and
+  returns one JSON response.
+- **Authentication and payment.** The generated endpoints report costs and
+  honour the `cost_only` header, but they set no price. What a node charges is
+  the node's configuration, not this tool's.
+- **Model downloads.** Models that fetch weights at start-up do so on first run,
+  inside the container. Nothing is cached in the image.
+
+## Install
 
 ```bash
 pip install -r requirements.txt
 ```
+
+That list exists for the **generated test scripts**, which import the whole
+shim package and so need `torch`, `torchaudio` and `scipy` on your machine. If
+you only want to generate and build, `pyyaml`, `jinja2` and `prompt_toolkit`
+are enough.
+
+## About the examples in `projects/`
+
+There are 25 of them, and they are not all the same kind of thing. Some are
+current generator output, some were generated against an older template and
+have been maintained by hand since, and some are AIMs that were written by hand
+and never generated at all. **Read an example for how an AIM is shaped, not as
+a statement of what `generate.py` produces today** — if you want that, run the
+generator on its `config.yml` and look at the result.
+
+`projects/dummy-aim` in particular is a sample of the config format only. It
+asks for a package that does not exist and has no test script.
+
+The cheapest complete example to run is `regression-aim`: a real model, no
+weights to download, no GPU, and a test that asserts a known answer.
+
+---
+
+The `init.py` script creates a YAML file from user inputs. It uses any previous version of the YAML file as a cache. It uses validators to ensure that the input values are of the right form.
 
 ## Initialisation
 
