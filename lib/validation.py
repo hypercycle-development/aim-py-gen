@@ -10,6 +10,17 @@ project_name_validator = Validator.from_callable(
     move_cursor_to_end = True,
 )
 
+def is_valid_identifier(text):
+    # An endpoint name becomes a Python method name, so "/removal" generates
+    # `async def /removal(self, request)` and the AIM will not even import.
+    return text.isidentifier()
+
+identifier_validator = Validator.from_callable(
+    is_valid_identifier,
+    error_message = "Has to be a valid Python name: letters, digits and underscores, not starting with a digit",
+    move_cursor_to_end = True,
+)
+
 def is_valid_port(text):
     try:
         int_number = int(text)

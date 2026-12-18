@@ -4,7 +4,7 @@ endpoints:
   input_method: POST
   is_public: y
   method: remove_background
-  name: /removal
+  name: removal
   output:
     label: ''
     name: image_base64

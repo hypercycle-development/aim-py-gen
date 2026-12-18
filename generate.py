@@ -1,3 +1,4 @@
+import filecmp
 import os
 import shutil
 import json
@@ -83,8 +84,27 @@ if len(shims) > 0:
     os.makedirs(shimdir, exist_ok=True)
     for shim in shims:
         parts = shim.split('.')
-        shutil.copy('shims/' + parts[1] + '.py', shimdir)
         packages[parts[1]] = ""
+        source = 'shims/' + parts[1] + '.py'
+        destination = os.path.join(shimdir, parts[1] + '.py')
+        if not os.path.exists(source):
+            print(f"Error: config.yml names {shim}, but {source} does not exist. "
+                  f"Either the module name is wrong or the shim has not been "
+                  f"added to this repository's shims/ directory.")
+            sys.exit(1)
+        # Several projects keep a model class of their own that exists nowhere
+        # else. Copying the library version over it used to delete the class the
+        # project imports, so regenerating an example broke it. Older projects
+        # keep that copy one level up, beside config.yml, rather than in app/.
+        existing = [p for p in (destination,
+                                os.path.join('projects', args['project_name'],
+                                             'shims', parts[1] + '.py'))
+                    if os.path.exists(p) and not filecmp.cmp(source, p, shallow=False)]
+        if existing:
+            print(f"Keeping {existing[0]}, which differs from {source}. "
+                  f"Delete it to take the library version.")
+            continue
+        shutil.copy(source, shimdir)
     file = open(shimdir + '/__init__.py', 'w')
     for package in packages:
         file.write('import shims.' + package + "\n")

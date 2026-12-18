@@ -1,6 +1,6 @@
 import os
 import sys
-from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator, parameter_shim_validator
+from lib.validation import project_name_validator, port_validator, not_empty_validator, bool_validator, url_validator, http_method_validator, parameter_shim_validator, identifier_validator
 from lib.utils import snake_to_camel
 from jinja2 import Environment, PackageLoader, select_autoescape
 import yaml
@@ -59,7 +59,7 @@ class Configure:
             self.prompt_endpoint(endpoint)
 
     def prompt_endpoint(self, endpoint):
-        self.prompt(endpoint, 'name', 'Endpoint name: ', '', not_empty_validator) 
+        self.prompt(endpoint, 'name', 'Endpoint name: ', '', identifier_validator) 
         self.prompt(endpoint, 'uri', 'URI: ', '/', not_empty_validator)
         self.prompt(endpoint, 'input_method', 'Input HTTP method: ', 'POST', http_method_validator)
         if not 'request_parameters' in endpoint:
