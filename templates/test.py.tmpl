@@ -13,7 +13,7 @@ def {{endpoint.name}}_test():
         {%- if param.test_shim.startswith("shims") -%}
         {{param.test_shim}}("{{param.test}}")
         {%- else -%}
-        {{param.test}}
+        {{param.test if param.test else "None"}}
         {%- endif -%}
         {{ "," if not loop.last }}
         {%- endfor -%}
@@ -24,7 +24,7 @@ def {{endpoint.name}}_test():
     body = resp.json()
     assert "{{endpoint.output.name}}" in body
     {% if endpoint.output.test_shim.startswith("shims") -%}
-    {{endpoint.output.test_shim}}({{endpoint.output.test}}, body["{{endpoint.output.name}}"])
+    {{endpoint.output.test_shim}}({{endpoint.output.test if endpoint.output.test else "None"}}, body["{{endpoint.output.name}}"])
     {% else -%}
     print(body["{{endpoint.output.name}}"])
     {%- endif %}
@@ -33,4 +33,6 @@ def {{endpoint.name}}_test():
 if __name__ =='__main__':
 {%- for endpoint in endpoints %}
     {{endpoint.name}}_test()
-{% endfor %}
+{%- else %}
+    print("This AIM has no endpoints to test.")
+{%- endfor %}

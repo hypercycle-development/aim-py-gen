@@ -1,10 +1,7 @@
-import base64
-import os
-import subprocess
-import tempfile
 import json
-import shims
-
+import os
+{% if uses_shims %}import shims
+{% endif %}
 from {{model_module}} import {{model_object}}
 from pyhypercycle_aim import JSONResponseCORS, SimpleQueue, aim_uri
 

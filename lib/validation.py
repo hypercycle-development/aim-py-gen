@@ -87,7 +87,11 @@ parameters = ['text', 'shims.file.file_to_base64', 'shims.audio.torch_to_wav', '
               'shims.audio.base64_to_wav', 'shims.text.ocr_to_text',
               'shims.text.text_and_cost', 'shims.file.file_to_text', 'map.text']
 
-output_test_parameters = parameters + ['shims.file.base64_to_file']
+# An OUTPUT test shim beginning with `shims.` is called with two arguments, so
+# the one-argument shims above are not valid there. The non-shim entries are,
+# because the template prints the response instead of converting it.
+output_test_parameters = [p for p in parameters if not p.startswith('shims.')] \
+    + ['shims.file.base64_to_file']
 
 def is_parameter_shim(text):
     return text.lower() in parameters

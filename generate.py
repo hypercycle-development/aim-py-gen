@@ -53,8 +53,12 @@ def check_config(args):
     """
     problems = []
 
+    # Every key the templates dereference. A missing one used to surface as a
+    # KeyError from this file or an UndefinedError from inside jinja, in both
+    # cases naming the template rather than the config.
     for key in ('project_name', 'project_name_camelcase', 'project_port',
-                'model_module', 'model_object', 'model_object_args'):
+                'model_module', 'model_object', 'model_object_args',
+                'short_model_name', 'doc_url', 'project_description'):
         if not args.get(key):
             problems.append(f"missing `{key}`")
 
@@ -78,6 +82,15 @@ def check_config(args):
             if not endpoint.get(key):
                 problems.append(f"{where}: missing `{key}`")
 
+        # Absent breaks the template - jinja hands Undefined to tojson. Empty
+        # renders as "" and is merely unhelpful, so it is a warning: five
+        # committed configs have no documentation and refusing them would be a
+        # false rejection.
+        if 'documentation' not in endpoint:
+            print(f"Warning: {where} has no `documentation`. Its manifest will "
+                  f"say nothing about what the endpoint does.")
+            endpoint['documentation'] = ''
+
         name = str(endpoint.get('name', ''))
         if name and not name.isidentifier():
             problems.append(f"{where}: `name` must be a valid Python name — "
@@ -87,18 +100,52 @@ def check_config(args):
         if not isinstance(output, Mapping):
             problems.append(f"{where}: `output` must be a mapping with `name` "
                             f"and `shim`, not {type(output).__name__}")
-        elif not output.get('shim'):
-            problems.append(f"{where}: `output` has no `shim`")
+        else:
+            for key in ('name', 'shim'):
+                if not output.get(key):
+                    problems.append(f"{where}: `output` has no `{key}`")
+            # Absent gives an UndefinedError from test.py.tmpl, after main.py
+            # has already been written. `text` is "no conversion".
+            if not output.get('test_shim'):
+                output['test_shim'] = 'text'
 
         request_parameters = endpoint.get('request_parameters', [])
         if not isinstance(request_parameters, list):
             problems.append(f"{where}: `request_parameters` must be a list")
             continue
+
+        labelled = False
         for parameter in request_parameters:
             if not isinstance(parameter, Mapping):
                 problems.append(f"{where}: a request parameter is not a mapping")
-            elif not parameter.get('name') or not parameter.get('shim'):
-                problems.append(f"{where}: a request parameter needs `name` and `shim`")
+                continue
+            for key in ('name', 'shim'):
+                if not parameter.get(key):
+                    problems.append(f"{where}: a request parameter is missing `{key}`")
+            if not parameter.get('test_shim'):
+                parameter['test_shim'] = 'text'
+
+            parameter_name = str(parameter.get('name', ''))
+            # A parameter name is used both as a JSON key and as a local
+            # variable, so it has to be a valid Python name for the same reason
+            # the endpoint name does.
+            if parameter_name and not parameter_name.isidentifier():
+                problems.append(f"{where}: parameter `{parameter_name}` must be a "
+                                f"valid Python name — it becomes a variable")
+            if parameter_name in ('self', 'request', 'body', 'result',
+                                  'response', 'cost', 'costs'):
+                problems.append(f"{where}: parameter `{parameter_name}` shadows a "
+                                f"name the generated handler uses")
+
+            # Labelled parameters are passed by keyword, so Python requires them
+            # after every positional one: `f(a, x=b)` is fine, `f(x=a, b)` is a
+            # SyntaxError.
+            if parameter.get('label'):
+                labelled = True
+            elif labelled:
+                problems.append(f"{where}: parameter `{parameter_name}` has no "
+                                f"`label` but follows one that does — a positional "
+                                f"argument cannot come after a keyword argument")
 
     if problems:
         print(f"Cannot generate {args.get('project_name', 'this project')} from "
@@ -169,16 +216,23 @@ if len(shims) > 0:
         # Several projects keep a model class of their own that exists nowhere
         # else. Copying the library version over it used to delete the class the
         # project imports, so regenerating an example broke it. Older projects
-        # keep that copy one level up, beside config.yml, rather than in app/.
-        existing = [p for p in (destination,
-                                os.path.join('projects', args['project_name'],
-                                             'shims', parts[1] + '.py'))
-                    if os.path.exists(p) and not filecmp.cmp(source, p, shallow=False)]
-        if existing:
-            print(f"Keeping {existing[0]}, which differs from {source}. "
+        # keep that copy one level up, beside config.yml, rather than in app/ -
+        # and only app/ reaches the image, so that one has to be copied in
+        # rather than left where it is. Skipping it entirely, as the first
+        # version of this guard did, left app/shims/ holding an __init__.py that
+        # imports a module which is not there.
+        legacy = os.path.join('projects', args['project_name'],
+                              'shims', parts[1] + '.py')
+        if os.path.exists(destination) and not filecmp.cmp(source, destination, shallow=False):
+            print(f"Keeping {destination}, which differs from {source}. "
                   f"Delete it to take the library version.")
-            continue
-        shutil.copy(source, shimdir)
+        elif os.path.exists(legacy) and not filecmp.cmp(source, legacy, shallow=False):
+            print(f"Using {legacy}, which differs from {source}, and copying it "
+                  f"into app/shims/ so it reaches the image. Delete it to take "
+                  f"the library version.")
+            shutil.copy(legacy, destination)
+        else:
+            shutil.copy(source, shimdir)
     file = open(shimdir + '/__init__.py', 'w')
     for package in packages:
         file.write('import shims.' + package + "\n")

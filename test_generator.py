@@ -169,13 +169,18 @@ class GeneratedCode(unittest.TestCase):
                     if result.returncode != 0:
                         rejected.add(project)
                         continue
-                    main = os.path.join(repo, "projects", project, "app", "main.py")
-                    with open(main) as handle:
-                        source = handle.read()
-                    try:
-                        ast.parse(source)
-                    except SyntaxError as exc:
-                        self.fail(f"{project}: generated main.py does not parse: {exc}")
+                    # Both files, not just main.py. 15 of 24 generated a test.py
+                    # that did not parse while only main.py was checked.
+                    for name in ("app/main.py", "test.py"):
+                        path = os.path.join(repo, "projects", project, *name.split("/"))
+                        self.assertTrue(os.path.exists(path),
+                                        f"{project}: {name} was not generated")
+                        with open(path) as handle:
+                            source = handle.read()
+                        try:
+                            ast.parse(source)
+                        except SyntaxError as exc:
+                            self.fail(f"{project}: generated {name} does not parse: {exc}")
                 finally:
                     shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
 
@@ -198,6 +203,80 @@ class GeneratedCode(unittest.TestCase):
                         problems = undefined_names(handle.read())
                     self.assertEqual(problems, {},
                                      f"undefined names with output shim {shim}")
+                finally:
+                    shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_project_with_no_shims_does_not_import_shims(self):
+        """`import shims` with no app/shims/ is ModuleNotFoundError at startup."""
+        config = minimal(module="statsmodels.api", object="OLS")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            project = os.path.join(repo, "projects", "probe-aim")
+            with open(os.path.join(project, "app", "main.py")) as handle:
+                source = handle.read()
+            self.assertNotIn("import shims", source)
+            self.assertFalse(os.path.exists(os.path.join(project, "app", "shims")))
+            ast.parse(source)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_free_text_with_quotes_and_newlines_stays_valid(self):
+        """The tojson filter, which nothing previously exercised."""
+        nasty = 'Say "hi", then\\nbreak \'a\' line \\\\ and stop'
+        config = minimal().replace("documentation: do the thing",
+                                   f'documentation: {nasty}')
+        config = config.replace("project_description: A probe.",
+                                f'project_description: {nasty}')
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with open(os.path.join(repo, "projects", "probe-aim",
+                                   "app", "main.py")) as handle:
+                source = handle.read()
+            ast.parse(source)
+            self.assertIn('Say \\"hi\\"', source)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_several_parameters_and_labels_render_correctly(self):
+        config = minimal().replace(
+            "  - {label: '', name: data, shim: text, test: '\"x\"', test_shim: text}",
+            "  - {label: '', name: first, shim: text, test: '\"x\"', test_shim: text}\n"
+            "  - {label: second, name: second, shim: text, test: '\"y\"', test_shim: text}")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with open(os.path.join(repo, "projects", "probe-aim",
+                                   "app", "main.py")) as handle:
+                source = handle.read()
+            ast.parse(source)
+            self.assertIn("self.model.predict(first,second=second)", source)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_positional_parameter_after_a_labelled_one_is_refused(self):
+        """`f(x=a, b)` is a SyntaxError, so the config cannot be allowed."""
+        config = minimal().replace(
+            "  - {label: '', name: data, shim: text, test: '\"x\"', test_shim: text}",
+            "  - {label: first, name: first, shim: text, test: '\"x\"', test_shim: text}\n"
+            "  - {label: '', name: second, shim: text, test: '\"y\"', test_shim: text}")
+        repo, result = generate("probe-aim", config)
+        try:
+            self.assertNotEqual(result.returncode, 0,
+                                "a positional parameter after a labelled one was accepted")
+            self.assertIn("keyword argument", result.stdout + result.stderr)
+        finally:
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_parameter_name_that_is_not_an_identifier_is_refused(self):
+        for bad in ("image-url", "2nd", "with space", "cost"):
+            with self.subTest(name=bad):
+                config = minimal().replace("name: data", f"name: {bad}")
+                repo, result = generate("probe-aim", config)
+                try:
+                    self.assertNotEqual(result.returncode, 0,
+                                        f"parameter name {bad!r} was accepted")
                 finally:
                     shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
 
@@ -425,23 +504,23 @@ class Validators(unittest.TestCase):
                         f"{shim} takes {self.arity(shim)} arguments, but the "
                         f"generated code calls it with one")
 
-    def test_every_offered_output_test_shim_takes_one_or_two(self):
-        """An output test shim is called with (expected, response)."""
-        from lib.validation import output_test_parameters, parameters
+    def test_every_offered_output_test_shim_takes_exactly_two(self):
+        """An output test shim beginning with shims. gets (expected, response).
 
-        for shim in output_test_parameters:
-            if shim.startswith("shims."):
-                with self.subTest(shim=shim):
-                    self.assertIn(self.arity(shim), (1, 2))
+        An earlier version of this asserted `in (1, 2)`, which blessed the bug
+        it was meant to catch: one-argument shims were offered here and would
+        TypeError on the two-argument call.
+        """
+        from lib.validation import output_test_parameters
 
-        extra = set(output_test_parameters) - set(parameters)
-        self.assertTrue(extra, "the two lists are identical; is the split still needed?")
-        for shim in extra:
+        shims_offered = [s for s in output_test_parameters if s.startswith("shims.")]
+        self.assertTrue(shims_offered, "no shim is offered as an output test shim")
+        for shim in shims_offered:
             with self.subTest(shim=shim):
                 self.assertEqual(
                     self.arity(shim), 2,
-                    f"{shim} is offered only for output test shims, which implies "
-                    f"it takes two arguments; if it takes one it belongs in both lists")
+                    f"{shim} is offered as an output test shim, which the test "
+                    f"template calls with two arguments")
 
 
 if __name__ == "__main__":

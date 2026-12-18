@@ -12,9 +12,15 @@ and whatever the shims it actually uses need. Nothing else.
 # shims/*.py - keep this in step with them.
 SHIM_REQUIREMENTS = {
     "audio": ["torch", "torchaudio", "scipy", "numpy"],
-    "diffusers": ["torch", "diffusers"],
+    # diffusers loads a Stable Diffusion pipeline, whose text encoder and
+    # tokenizer are transformers classes that diffusers imports by name at load
+    # time - so a missing transformers is a ModuleNotFoundError from inside
+    # the pipeline loader rather than at import.
+    "diffusers": ["torch", "diffusers", "transformers"],
     "file": [],
-    "gptq": ["torch", "transformers", "auto-gptq"],
+    # auto-gptq is unmaintained and only works against transformers 4.x, which
+    # does require accelerate for the from_pretrained path this shim uses.
+    "gptq": ["torch", "transformers", "accelerate", "auto-gptq"],
     "image": [],
     "OLS": ["statsmodels"],
     "pipeline": ["torch", "transformers"],

@@ -18,13 +18,31 @@ with a method you call per request**. It builds `self.model =
 YourClass(your_args)` when the AIM starts, and calls `self.model.your_method(…)`
 for each request.
 
-🔑 **A model method should return `(result, cost)`.** The cost is reported to
-the caller as the ProcessingUnits used, and is what a node bills on. Every shim
-in `shims/` returns a pair.
+### What the method returns depends on whether you set an output shim
 
-If your method returns a bare value instead, the AIM still works and **reports
-a cost of zero for every call**. That is rarely what you want. Either return a
-pair, or use `shims.text.text_and_cost` as the output shim to make one.
+🔴 **These two cases are opposite, and getting them the wrong way round is the
+most likely way to break an AIM.**
+
+**With no output shim** (`shim: text` on the endpoint's `output`), your method
+should return **`(result, cost)`**. The cost is reported to the caller as the
+ProcessingUnits used and is what a node bills on. Every shim in `shims/`
+returns a pair, which is why they work this way round.
+
+If it returns a bare value instead, the AIM still works and **reports a cost of
+zero for every call** — rarely what you want.
+
+**With an output shim** (`shim: shims.something`), your method should return
+**the bare value**. The generated code hands your result straight to the shim,
+and the shim is what produces the pair:
+
+```python
+response, cost = shims.text.text_and_cost(result)
+```
+
+So a method that returns `(result, cost)` *and* has an output shim hands the
+shim a tuple, and every shipped output shim expects a bare value —
+`text_and_cost` would fail calling `.split` on a tuple. Pick one or the other:
+return a pair, or set an output shim.
 
 ---
 
