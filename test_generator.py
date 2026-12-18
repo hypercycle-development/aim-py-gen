@@ -239,6 +239,29 @@ class GeneratedCode(unittest.TestCase):
         finally:
             shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
 
+    def test_a_blank_documentation_key_does_not_render_null(self):
+        """`documentation:` with nothing after it is present with value None.
+
+        tojson renders None as `null`, which PARSES as Python and then raises
+        NameError when the class body runs - so a parse check passes it. This
+        asserts on the rendered text as well.
+        """
+        for blank in ("documentation:", "documentation: ''", 'documentation: ""'):
+            with self.subTest(form=blank):
+                config = minimal().replace("documentation: do the thing", blank)
+                repo, result = generate("probe-aim", config)
+                try:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    with open(os.path.join(repo, "projects", "probe-aim",
+                                           "app", "main.py")) as handle:
+                        source = handle.read()
+                    ast.parse(source)
+                    self.assertNotIn("null", source,
+                                     "a None value reached the template as `null`")
+                    self.assertIn('"documentation": ""', source)
+                finally:
+                    shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
     def test_several_parameters_and_labels_render_correctly(self):
         config = minimal().replace(
             "  - {label: '', name: data, shim: text, test: '\"x\"', test_shim: text}",

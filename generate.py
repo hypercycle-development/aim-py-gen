@@ -82,11 +82,15 @@ def check_config(args):
             if not endpoint.get(key):
                 problems.append(f"{where}: missing `{key}`")
 
-        # Absent breaks the template - jinja hands Undefined to tojson. Empty
-        # renders as "" and is merely unhelpful, so it is a warning: five
-        # committed configs have no documentation and refusing them would be a
-        # false rejection.
-        if 'documentation' not in endpoint:
+        # Absent breaks the template - jinja hands Undefined to tojson. And a
+        # bare `documentation:` in YAML is PRESENT with the value None, which
+        # tojson renders as `null`: valid Python syntax, so it parses, and a
+        # NameError the moment the class body runs. Testing `not in` missed
+        # that and reintroduced the fault this check exists to prevent.
+        # Empty string renders as "" and is merely unhelpful, so it is a
+        # warning - five committed configs have `documentation: ''` and
+        # refusing them would be a false rejection.
+        if endpoint.get('documentation') is None:
             print(f"Warning: {where} has no `documentation`. Its manifest will "
                   f"say nothing about what the endpoint does.")
             endpoint['documentation'] = ''
@@ -224,8 +228,11 @@ if len(shims) > 0:
         legacy = os.path.join('projects', args['project_name'],
                               'shims', parts[1] + '.py')
         if os.path.exists(destination) and not filecmp.cmp(source, destination, shallow=False):
+            # Not "delete it to take the library version": where a legacy copy
+            # also exists, deleting this one takes the legacy copy instead.
+            fallback = legacy if os.path.exists(legacy) else source
             print(f"Keeping {destination}, which differs from {source}. "
-                  f"Delete it to take the library version.")
+                  f"Delete it to take {fallback}.")
         elif os.path.exists(legacy) and not filecmp.cmp(source, legacy, shallow=False):
             print(f"Using {legacy}, which differs from {source}, and copying it "
                   f"into app/shims/ so it reaches the image. Delete it to take "

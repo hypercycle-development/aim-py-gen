@@ -80,10 +80,15 @@ are enough.
 ## About the examples in `projects/`
 
 🔑 **Start with [`projects/regression-aim`](projects/regression-aim). It is the
-one example regenerated against the current version**, and it is verified end to
-end — it builds, serves, and its generated `test.py` asserts a known answer. A
-real model (statsmodels OLS), no weights to download, no GPU, about a minute to
-build.
+one example regenerated against the current version**, and it has been taken
+end to end — it builds in about a minute, serves, and returns the right fit for
+`y = x`. A real model (statsmodels OLS), no weights to download, no GPU.
+
+⚠️ Note what its generated `test.py` actually checks: that the endpoint
+answers `200` with a `result` key. It **prints** the value rather than
+asserting it, because the generated test only compares a value when the
+endpoint's output has a test shim, and this one does not. That is true of every
+generated test, so read one as a smoke test rather than a correctness check.
 
 ⚠️ **The other 24 are output from a previous version of the generator and have
 not been regenerated.** They are being brought up to date in January. Until then

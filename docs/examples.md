@@ -6,9 +6,12 @@ real model.
 
 🔑 **Start with [the regression model](#example-regression-model).** Its
 committed project is the only one regenerated against the current version of
-the generator, and it is verified end to end — a real model, no weights to
-download, no GPU, about a minute to build, and a test that asserts a known
-answer.
+the generator, and it has been taken end to end — a real model, no weights to
+download, no GPU, about a minute to build, and it returns the right fit.
+
+⚠️ Its generated test checks that the endpoint answers `200` with a `result`
+key and then prints the value. A generated test only *compares* a value when
+the endpoint's output has a test shim, so treat these as smoke tests.
 
 ⚠️ **The other seven refer to projects that are output from a previous version
 of the generator.** The walkthroughs are still accurate about *how to use the
