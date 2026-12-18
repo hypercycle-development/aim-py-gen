@@ -172,7 +172,7 @@ PYTHONPATH=$PWD python3 projects/myapp-aim/test.py
 python3 test_generator.py
 ```
 
-Eighteen tests. They run the real `generate.py` against a throwaway copy of the
+Twenty-four tests. They run the real `generate.py` against a throwaway copy of the
 repository, so your `projects/` tree is untouched, and they need only `pyyaml`
 and `jinja2` — no model is downloaded and nothing needs a GPU. The main one
 walks the generated code's syntax tree and reports any name a function uses but
@@ -183,7 +183,7 @@ and starts, then dies on the first request.
 
 | | |
 |---|---|
-| [`docs/configuration.md`](docs/configuration.md) | Every `config.yml` key, including the six `init.py` does not ask about |
+| [`docs/configuration.md`](docs/configuration.md) | Every `config.yml` key, including the five `init.py` does not ask about |
 | [`docs/shims.md`](docs/shims.md) | The model contract, the parameter-shim catalogue, and how to write your own |
 | [`docs/examples.md`](docs/examples.md) | Eight models taken end to end |
 

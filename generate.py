@@ -50,6 +50,25 @@ def check_config(args):
     instead of a mapping with a shim, for instance - and rendering one used to
     die with jinja2's "'str object' has no attribute 'shim'", which says
     nothing about which project or which key.
+
+    🔑 THE RULE, agreed with Robert on 2026-12-18, for deciding which of the two
+    this function should do:
+
+        REFUSE when the generated code would be BROKEN.
+        WARN AND DEFAULT when it would merely be POOR.
+
+    A missing `model_object` means the application cannot import - refuse. A
+    missing `documentation` means the manifest says nothing useful - warn,
+    default, carry on.
+
+    ⚠️ It was got wrong in both directions in one evening, which is why the rule
+    is written down rather than applied case by case. First, requiring
+    `documentation` refused five valid committed configs - a false rejection,
+    which is worse than a missed check because it stops work that would have
+    been fine. Then, relaxing it to test `'documentation' not in endpoint`
+    let a bare `documentation:` through, which YAML reads as None and the
+    template renders as `null` - valid Python syntax, so the parse-check passed
+    it, and a NameError the moment the class body runs.
     """
     problems = []
 

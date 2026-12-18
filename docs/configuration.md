@@ -1,7 +1,7 @@
 # `config.yml` reference
 
 `init.py` writes this file by asking you questions; `generate.py` reads it and
-writes nothing back. You can edit it by hand, and for three keys you have to —
+writes nothing back. You can edit it by hand, and for five keys you have to —
 `init.py` does not ask about them.
 
 Re-running `init.py` on an existing project offers each previous answer as the
@@ -18,6 +18,7 @@ default, so it is a safe way to change one thing.
 | `project_description` | One line. Becomes the Dockerfile's `description` label. |
 | `project_port` | The port uvicorn listens on, and the one the Dockerfile exposes. Default `4000`; must be above 0 and below 64000. Overridable at run time with the `PORT` environment variable. |
 | `doc_url` | A URL documenting the model. Appears in the AIM's manifest as `documentation_url`. Must look like a URL. |
+| `license` | The licence **your AIM** is offered under, published in its manifest. Defaults to `unspecified`, which claims nothing rather than something untrue. An SPDX identifier such as `MIT` or `Apache-2.0` is the useful thing to put here. |
 
 ## Model keys
 
@@ -66,21 +67,24 @@ Both `request_parameters` entries and `output` take the same five keys.
 text                          map.text
 shims.text.text_and_cost      shims.text.ocr_to_text
 shims.file.file_to_text       shims.file.file_to_base64
-shims.file.base64_to_file     shims.image.base64_to_jpg
-shims.audio.wav_to_base64     shims.audio.base64_to_wav
-shims.audio.torch_to_wav
+shims.image.base64_to_jpg     shims.audio.base64_to_wav
+shims.audio.wav_to_base64     shims.audio.torch_to_wav
 ```
+
+⚠️ An endpoint's **output** `test_shim` is the one exception. The generated
+test calls it with two arguments — the expected value and the response — so it
+also accepts `shims.file.base64_to_file`, and only shims taking two arguments
+are valid there.
 
 Editing the file by hand bypasses that check, which is how you use a shim of
 your own.
 
 ## Keys `init.py` does not ask about
 
-Add these by hand when you need them.
+Five more, added by hand when you need them.
 
 | key | what it is |
 |---|---|
-| `license` | The licence **your AIM** is offered under, published in its manifest. Defaults to `unspecified`, which claims nothing. An SPDX identifier such as `MIT` or `Apache-2.0` is the useful thing to put here. |
 | `terms_of_service` | A URL for your terms, published in the manifest. Defaults to empty. |
 | `version` | The AIM's version, published in the manifest. Defaults to `0.1`. |
 | `extra_requirements` | A list of extra pip packages. Use it when your model needs something the shims do not import — the generator works out the rest and cannot know about this. |

@@ -49,6 +49,14 @@ class Configure:
         self.prompt(self.args, 'model_object', 'Model object to import: ', '', not_empty_validator)
         self.prompt(self.args, 'model_object_args', 'Model object arguments: ', '()', not_empty_validator)
         self.prompt(self.args, 'doc_url', 'Please enter a URL for the model documentation: ', 'https://', url_validator)
+        # Asked rather than assumed. The AIM's manifest states a licence to
+        # whoever calls it, and that is the author's to choose - this used to
+        # be hardcoded to "Open", which is not a licence. `unspecified` is the
+        # default so that declining to answer says nothing rather than
+        # something untrue.
+        self.prompt(self.args, 'license',
+                    'Licence for this AIM (eg MIT, Apache-2.0): ',
+                    'unspecified', not_empty_validator)
         if not 'endpoints' in self.args:
             self.args['endpoints'] = []
         for endpoint in self.args['endpoints']:
