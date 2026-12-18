@@ -111,12 +111,14 @@ Each takes the model name as its constructor argument where it needs one — so
 
 ### Where to put your own
 
-🔴 **Put a model shim in this repository's `shims/` directory, not in a
-project's.** `generate.py` copies `shims/<module>.py` from here into
-`projects/<name>/app/shims/`, overwriting whatever is there. A class that
-exists only in a project's own copy is destroyed the next time that project is
-generated — which is the state several of the committed examples are in, and
-why regenerating them breaks them.
+**Put a model shim in this repository's `shims/` directory.** `generate.py`
+copies `shims/<module>.py` into `projects/<name>/app/shims/`, so that is how a
+shim reaches the container.
+
+A class that lives only in a project's own copy still works, and `generate.py`
+will not overwrite it — it compares the two and keeps the project's version,
+saying so. But it is invisible to every other project, and nothing tests it.
+Several committed examples are in that state. Prefer the shared directory.
 
 ### What the generator needs to know about a new shim
 

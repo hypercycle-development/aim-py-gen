@@ -86,12 +86,15 @@ and never generated at all. **Read an example for how an AIM is shaped, not as a
 statement of what `generate.py` produces today.**
 
 🔴 **Do not re-run `generate.py` over an existing example expecting to get it
-back.** Several keep a model class of their own in `shims/` — `StableDiffXl`,
-`CodeQwen`, `YolosObjectDetection` and others — and generating copies this
-repository's generic `shims/<module>.py` over it, so the model the project
-imports stops existing. A few also have a `config.yml` with no `endpoints`,
-which would generate an AIM that serves nothing. Generate into a new project
-name instead.
+back.** It will keep a model class the project holds of its own — `StableDiffXl`,
+`CodeQwen`, `YolosObjectDetection` and others live only in their project — and
+tell you it has. But it still rewrites `app/main.py`, and several of these have
+hand-written endpoint manifests, typed request bodies and error handling that no
+template produces, so you would lose those. A few also have a `config.yml` with
+no `endpoints` at all, which would generate an AIM that serves nothing.
+
+**Generate into a new project name instead.** Treat these as hand-maintained
+AIMs that happen to live next to the generator.
 
 `projects/dummy-aim` in particular is a sample of the config format only. It
 asks for a package that does not exist and has no test script.
