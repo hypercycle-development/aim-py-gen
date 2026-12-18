@@ -85,9 +85,16 @@ are enough.
 There are 25 of them, and they are not all the same kind of thing. Some are
 current generator output, some were generated against an older template and
 have been maintained by hand since, and some are AIMs that were written by hand
-and never generated at all. **Read an example for how an AIM is shaped, not as
-a statement of what `generate.py` produces today** — if you want that, run the
-generator on its `config.yml` and look at the result.
+and never generated at all. **Read an example for how an AIM is shaped, not as a
+statement of what `generate.py` produces today.**
+
+🔴 **Do not re-run `generate.py` over an existing example expecting to get it
+back.** Several keep a model class of their own in `shims/` — `StableDiffXl`,
+`CodeQwen`, `YolosObjectDetection` and others — and generating copies this
+repository's generic `shims/<module>.py` over it, so the model the project
+imports stops existing. A few also have a `config.yml` with no `endpoints`,
+which would generate an AIM that serves nothing. Generate into a new project
+name instead.
 
 `projects/dummy-aim` in particular is a sample of the config format only. It
 asks for a package that does not exist and has no test script.
