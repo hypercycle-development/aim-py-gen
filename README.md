@@ -846,3 +846,15 @@ It takes several minutes to start up as it has to fetch the model. Wait until th
 ```bash
 PYTHONPATH=$PWD python3 projects/sentiment-aim/test.py
 ```
+
+---
+
+## Licence
+
+aim-py-gen is free software, licensed under the **GNU Lesser General Public
+License version 3**. The full texts are in `COPYING.LESSER` (LGPL v3) and
+`COPYING` (GPL v3, which the LGPL extends).
+
+The AIMs you generate with it are yours. The generated application installs
+[`pyhypercycle-aim`](https://github.com/hypercycle-development/pyhypercycle-aim),
+which is separately licensed under Apache 2.0.
