@@ -54,7 +54,7 @@ class {{project_name_camelcase}}(SimpleQueue):
         response = result["{{endpoint.output.shim[4:]}}"]
         cost = len(response.split(" "))
         {% else %}
-        response = result
+        response, cost = result
         {% endif %}
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost

@@ -32,7 +32,12 @@ args = {**args, **manifest}
 
 try:
     os.chdir('projects/' + args['project_name'])
-    subprocess.run(["docker", "build", "-t", args['project_name'], "."])
-    print("Docker build completed successfully.")
+    result = subprocess.run(["docker", "build", "-t", args['project_name'], "."])
+    if result.returncode == 0:
+        print("Docker build completed successfully.")
+    else:
+        print(f"Docker build FAILED (exit {result.returncode}).")
+        sys.exit(result.returncode)
 except Exception as e:
     print("An error occurred:", e)
+    sys.exit(1)

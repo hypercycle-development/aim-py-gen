@@ -1,5 +1,5 @@
 def text_and_cost(text):
-    return text, len(' '.split(text))
+    return text, len(text.split(' '))
 
 def ocr_to_text(data):
     rs = []

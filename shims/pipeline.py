@@ -7,4 +7,4 @@ class Pipeline:
 
     def generate(self, message):
         result =  self.model(message)
-        return json.dumps(result), len(' '.split(message))
+        return json.dumps(result), len(message.split(' '))

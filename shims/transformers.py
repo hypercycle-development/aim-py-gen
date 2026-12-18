@@ -11,4 +11,4 @@ class AutoModel:
         request = self.tokenizer.encode(inputdata, return_tensors="pt")
         outputs = self.model.generate(request, max_length=200, num_return_sequences=1)
         result = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-        return result, len(' '.split(inputdata))
+        return result, len(inputdata.split(' '))
