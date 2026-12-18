@@ -1,8 +1,5 @@
-import base64
-import os
-import subprocess
-import tempfile
 import json
+import os
 import shims
 
 from shims.OLS import OLS
@@ -15,7 +12,7 @@ class RegressionAim(SimpleQueue):
 
     def __init__(self):
         self.model = OLS()
-        self.manifest = json.loads('{"name": "OLS", "short_name": "ols", "version": "0.1", "documentation_url": "https://www.statsmodels.org/stable/examples/notebooks/generated/ols.html", "license": "Open", "terms_of_service": "https://example.com/tos"}')
+        self.manifest = json.loads("{\"name\": \"OLS\", \"short_name\": \"ols\", \"version\": \"0.1\", \"documentation_url\": \"https://www.statsmodels.org/stable/examples/notebooks/generated/ols.html\", \"license\": \"unspecified\", \"terms_of_service\": \"\"}")
 
     
     @aim_uri(
@@ -28,6 +25,7 @@ class RegressionAim(SimpleQueue):
     )
     async def Predict(self, request):
         body = await request.json()
+        
         data = body["data"]
         
         costs = [
@@ -36,7 +34,12 @@ class RegressionAim(SimpleQueue):
         if request.headers.get("cost_only"):
             return JSONResponseCORS({"costs": costs})
         costs[0]["used"] = 0
-        response, cost = self.model.predict(data)
+        result = self.model.predict(data)
+        if isinstance(result, tuple) and len(result) == 2:
+            response, cost = result
+        else:
+            response, cost = result, 0
+        
         costs[0]["estimated_cost"] = max(costs[0]["estimated_cost"], cost)
         costs[0]["used"] = cost
         return JSONResponseCORS(

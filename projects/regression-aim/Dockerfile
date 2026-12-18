@@ -1,7 +1,6 @@
-FROM python:3.8.17-slim-bullseye
+FROM python:3.11-slim-trixie
 
-ENV DEBIAN_FRONTEND=1
-LABEL GPUS=1 GPU_MEMORY=8GB
+ENV DEBIAN_FRONTEND=noninteractive
 LABEL description="OLS regression."
 
 WORKDIR /opt
@@ -26,7 +25,6 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r ./requirements.txt
 
 COPY ./app .
-COPY shims/ shims/
 
 EXPOSE 4000/tcp
 

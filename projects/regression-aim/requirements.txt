@@ -1,6 +1,4 @@
 statsmodels
-scipy
-torch
-torchaudio
+starlette<1.0
 
 -e git+https://github.com/hypercycle-development/pyhypercycle-aim.git#egg=pyhypercycle_aim
