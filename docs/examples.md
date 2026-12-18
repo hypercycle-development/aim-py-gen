@@ -4,15 +4,21 @@ Eight models, taken end to end — the questions `init.py` was answered with, th
 commands, and the test. They are the best guide to what answers look like for a
 real model.
 
-⚠️ **Read these for the shape, not as a promise about the committed project of
-the same name.** The `projects/` trees have drifted: some were generated
-against an older template, some were finished by hand, and a few keep a model
-class that regeneration would overwrite. See
+🔑 **Start with [the regression model](#example-regression-model).** Its
+committed project is the only one regenerated against the current version of
+the generator, and it is verified end to end — a real model, no weights to
+download, no GPU, about a minute to build, and a test that asserts a known
+answer.
+
+⚠️ **The other seven refer to projects that are output from a previous version
+of the generator.** The walkthroughs are still accurate about *how to use the
+tool*; what has drifted is the committed `projects/` tree each one points at —
+its manifest, its Dockerfile labels and its dependency list. Those are being
+regenerated in January. Until then, read a walkthrough for the shape of the
+answers rather than expecting the project beside it to match. See
 [About the examples](../README.md#about-the-examples-in-projects).
 
-🔑 **The cheapest one to actually run is [the regression model](#example-regression-model)**
-— a real model, no weights to download, no GPU, and a test that asserts a known
-answer. The others pull multi-gigabyte models and several want a GPU.
+The other models also pull multi-gigabyte weights and several want a GPU.
 
 ---
 

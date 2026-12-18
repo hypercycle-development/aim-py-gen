@@ -79,28 +79,33 @@ are enough.
 
 ## About the examples in `projects/`
 
-There are 25 of them, and they are not all the same kind of thing. Some are
-current generator output, some were generated against an older template and
-have been maintained by hand since, and some are AIMs that were written by hand
-and never generated at all. **Read an example for how an AIM is shaped, not as a
-statement of what `generate.py` produces today.**
+🔑 **Start with [`projects/regression-aim`](projects/regression-aim). It is the
+one example regenerated against the current version**, and it is verified end to
+end — it builds, serves, and its generated `test.py` asserts a known answer. A
+real model (statsmodels OLS), no weights to download, no GPU, about a minute to
+build.
 
-🔴 **Do not re-run `generate.py` over an existing example expecting to get it
-back.** It will keep a model class the project holds of its own — `StableDiffXl`,
+⚠️ **The other 24 are output from a previous version of the generator and have
+not been regenerated.** They are being brought up to date in January. Until then
+they show how an AIM is *shaped*, not what `generate.py` produces today — the
+differences are real and visible: their manifests claim a licence the generator
+no longer writes, their Dockerfiles declare a GPU requirement it no longer
+emits, and their `requirements.txt` carries a fixed machine-learning stack it no
+longer uses. A few were written by hand and never generated at all.
+
+🔴 **Do not re-run `generate.py` over one of those 24 expecting to get it back.**
+It will keep a model class the project holds of its own — `StableDiffXl`,
 `CodeQwen`, `YolosObjectDetection` and others live only in their project — and
-tell you it has. But it still rewrites `app/main.py`, and several of these have
+tell you it has. But it still rewrites `app/main.py`, and several have
 hand-written endpoint manifests, typed request bodies and error handling that no
 template produces, so you would lose those. A few also have a `config.yml` with
 no `endpoints` at all, which would generate an AIM that serves nothing.
 
-**Generate into a new project name instead.** Treat these as hand-maintained
-AIMs that happen to live next to the generator.
+**Generate into a new project name instead**, and read `regression-aim` when you
+want to see what the current generator writes.
 
-`projects/dummy-aim` in particular is a sample of the config format only. It
-asks for a package that does not exist and has no test script.
-
-The cheapest complete example to run is `regression-aim`: a real model, no
-weights to download, no GPU, and a test that asserts a known answer.
+`projects/dummy-aim` is a sample of the config format only. It asks for a
+package that does not exist, has no test script, and the generator refuses it.
 
 ---
 
