@@ -156,6 +156,19 @@ Startup can take minutes if the model fetches weights. Wait for
 PYTHONPATH=$PWD python3 projects/myapp-aim/test.py
 ```
 
+## Tests
+
+```bash
+python3 test_generator.py
+```
+
+Eighteen tests. They run the real `generate.py` against a throwaway copy of the
+repository, so your `projects/` tree is untouched, and they need only `pyyaml`
+and `jinja2` — no model is downloaded and nothing needs a GPU. The main one
+walks the generated code's syntax tree and reports any name a function uses but
+never sets, which is the shape most generator faults take: code that imports
+and starts, then dies on the first request.
+
 ## Documentation
 
 | | |
