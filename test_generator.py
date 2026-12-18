@@ -5,6 +5,12 @@
 Needs pyyaml and jinja2 — the same two `generate.py` needs. Nothing is
 downloaded and no model is run, so this works anywhere.
 
+⚠️ **Four tests additionally import and call the generated code**, which needs
+`pyhypercycle_aim` installed. They skip cleanly without it, so a plain run
+reports 28 tests with 4 skipped. **Run it once in an environment that has the
+library** — those four are the only ones that catch a fault which parses and
+then raises at import or on the first call.
+
 Every test generates into a throwaway copy of the repository, so the real
 `projects/` tree is never touched.
 
@@ -21,7 +27,10 @@ three.
 """
 
 import ast
+import asyncio
 import builtins
+import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -360,6 +369,134 @@ class GeneratedTests(unittest.TestCase):
             self.assertNotIn("requests.post(", source)
         finally:
             shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+
+def library_available():
+    return importlib.util.find_spec("pyhypercycle_aim") is not None
+
+
+class StubRequest:
+    """The three things a generated handler touches on a request."""
+
+    def __init__(self, body=None, headers=None):
+        self._body = body or {}
+        self.headers = headers or {}
+
+    async def json(self):
+        return self._body
+
+
+@unittest.skipUnless(library_available(),
+                     "pyhypercycle_aim not installed; run in an environment "
+                     "that has it to exercise generated code")
+class GeneratedCodeRuns(unittest.TestCase):
+    """Import and call generated code, rather than only parsing it.
+
+    🔑 **The gap this closes.** Everything else here reads the generated source.
+    That caught a lot, but it passed a `"documentation": null` that parses and
+    then raises NameError when the class body is evaluated, and it cannot see a
+    fault that only fires when a handler is called. Both shapes are the whole
+    point of a generator test.
+    """
+
+    def generate_and_import(self, config, returns):
+        """Generate, drop in a stub model, and import the result."""
+        repo, result = generate("probe-aim", config)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        app = os.path.join(repo, "projects", "probe-aim", "app")
+        with open(os.path.join(app, "stubmodel.py"), "w") as handle:
+            handle.write(
+                "class StubModel:\n"
+                "    def __init__(self, *args, **kwargs):\n"
+                "        pass\n"
+                "    def predict(self, *args, **kwargs):\n"
+                f"        return {returns}\n")
+
+        # The generated main.py does `from stubmodel import StubModel`, which
+        # lands in sys.modules — so without this a later test imports an earlier
+        # test's stub and asserts against the wrong return value. That is how
+        # the first version of these tests reported 'x' for every case.
+        sys.modules.pop("stubmodel", None)
+        sys.modules.pop("generated_main", None)
+
+        sys.path.insert(0, app)
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "generated_main", os.path.join(app, "main.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)       # class body runs here
+            return module, repo
+        except Exception:
+            sys.path.remove(app)
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+            raise
+
+    def call(self, module, body):
+        instance = getattr(module, "ProbeAim")()
+        return asyncio.run(instance.Predict(StubRequest(body=body)))
+
+    def exercise(self, returns, body=None):
+        config = minimal(module="stubmodel", object="StubModel",
+                         package="statsmodels")
+        module, repo = self.generate_and_import(config, returns)
+        app = os.path.join(repo, "projects", "probe-aim", "app")
+        try:
+            return self.call(module, body or {"data": [1, 2, 3]})
+        finally:
+            if app in sys.path:
+                sys.path.remove(app)
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def costs_of(self, response):
+        """Costs travel in a `costs` HEADER, not in the body.
+
+        util.py:66 — `headers['costs'] = json.dumps(costs)`. Asserting against
+        the body is how the first version of these tests failed.
+        """
+        return json.loads(response.headers["costs"])
+
+    def test_a_model_returning_a_pair_serves_and_reports_its_cost(self):
+        response = self.exercise('("the answer", 7)')
+        self.assertEqual(json.loads(response.body)["result"], "the answer")
+        self.assertEqual(self.costs_of(response)[0]["used"], 7)
+
+    def test_a_model_returning_a_bare_value_serves_and_reports_zero(self):
+        response = self.exercise('"just the answer"')
+        self.assertEqual(json.loads(response.body)["result"], "just the answer")
+        self.assertEqual(self.costs_of(response)[0]["used"], 0)
+
+    def test_the_cost_only_header_short_circuits(self):
+        config = minimal(module="stubmodel", object="StubModel")
+        module, repo = self.generate_and_import(config, '("x", 1)')
+        app = os.path.join(repo, "projects", "probe-aim", "app")
+        try:
+            instance = getattr(module, "ProbeAim")()
+            response = asyncio.run(instance.Predict(
+                StubRequest(body={"data": 1}, headers={"cost_only": "1"})))
+            payload = json.loads(response.body)
+            self.assertIn("costs", payload)
+            self.assertNotIn("result", payload)
+            # `used` is deliberately absent here: the template sets it only
+            # after the cost_only early return, so a quote carries the
+            # estimate and not a usage figure.
+            self.assertNotIn("used", payload["costs"][0])
+        finally:
+            if app in sys.path:
+                sys.path.remove(app)
+            shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
+
+    def test_a_blank_documentation_does_not_break_the_class_body(self):
+        """`"documentation": null` parses, then raises NameError on import."""
+        for blank in ("documentation:", "documentation: ''"):
+            with self.subTest(form=blank):
+                config = minimal(module="stubmodel", object="StubModel").replace(
+                    "documentation: do the thing", blank)
+                module, repo = self.generate_and_import(config, '("x", 1)')
+                app = os.path.join(repo, "projects", "probe-aim", "app")
+                if app in sys.path:
+                    sys.path.remove(app)
+                shutil.rmtree(os.path.dirname(repo), ignore_errors=True)
 
 
 class Requirements(unittest.TestCase):
